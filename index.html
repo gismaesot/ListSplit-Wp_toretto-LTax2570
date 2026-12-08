@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ListSplit — ระบบตรวจสอบและจัดหมวดหมู่ข้อมูลแปลงที่ดิน</title>
+<title>ListSplit — ระบบตรวจสอบและจัดหมวดหมู่ข้อมูลแปลงที่ดิน (Supabase Sync)</title>
 <!-- โหลด SheetJS สำหรับอ่าน/ส่งออก Excel และ CSV ความเร็วสูง -->
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 <!-- ฟอนต์ภาษาไทย Sarabun & Prompt -->
@@ -69,11 +69,11 @@
     margin-top: 2px;
   }
 
-  /* Upload Button */
+  /* Upload & Cloud Buttons */
   .upload-area {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
   }
 
@@ -82,7 +82,7 @@
     color: white;
     font-family: 'Prompt', sans-serif;
     font-weight: 500;
-    padding: 10px 20px;
+    padding: 9px 18px;
     border-radius: 8px;
     cursor: pointer;
     display: inline-flex;
@@ -90,13 +90,46 @@
     gap: 8px;
     transition: all 0.2s;
     border: none;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     box-shadow: 0 2px 6px rgba(16, 185, 129, 0.4);
   }
 
   .btn-upload:hover {
     background: #059669;
     transform: translateY(-1px);
+  }
+
+  .btn-cloud {
+    background: #3b82f6;
+    color: white;
+    font-family: 'Prompt', sans-serif;
+    font-weight: 500;
+    padding: 9px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: none;
+    font-size: 0.88rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+
+  .btn-cloud:hover:not(:disabled) {
+    background: #2563eb;
+  }
+
+  .btn-cloud.save {
+    background: #6366f1;
+  }
+
+  .btn-cloud.save:hover:not(:disabled) {
+    background: #4f46e5;
+  }
+
+  .btn-cloud:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
   #fileInput {
@@ -107,6 +140,62 @@
     max-width: 1440px;
     margin: 20px auto;
     padding: 0 20px;
+  }
+
+  /* Supabase Config Card */
+  .supabase-bar {
+    display: grid;
+    grid-template-columns: 1.3fr 1.5fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  @media (max-width: 900px) {
+    .supabase-bar {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sb-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    background: #f8fafc;
+  }
+
+  .sb-input:focus {
+    border-color: var(--primary-light);
+    background: #ffffff;
+  }
+
+  .btn-save-cfg {
+    background: #0f172a;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.86rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-save-cfg:hover {
+    background: #1e293b;
+  }
+
+  .sync-meta {
+    margin-top: 10px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   /* Stats Dashboard */
@@ -565,10 +654,12 @@
 <header class="header">
   <div class="header-title">
     <h1>📊 ListSplit — ระบบตรวจสอบและจัดหมวดหมู่ข้อมูลแปลงที่ดิน</h1>
-    <p>แยกหมวดพยัญชนะ ก - ฮ (ตัดสระนำ) และหมวดนิติบุคคล / อื่นๆ พร้อมแบ่งตามเจ้าหน้าที่ผู้รับผิดชอบ</p>
+    <p>แยกหมวดพยัญชนะ ก - ฮ (ตัดสระนำ) และหมวดนิติบุคคล / อื่นๆ พร้อมจดจำข้อมูลผ่าน Supabase (app_database)</p>
   </div>
   <div class="upload-area">
-    <span id="fileNameDisplay" style="font-size: 0.9rem; color: #93c5fd;">ยังไม่ได้เลือกไฟล์</span>
+    <span id="fileNameDisplay" style="font-size: 0.88rem; color: #93c5fd;">ยังไม่ได้เลือกไฟล์</span>
+    <button class="btn-cloud" id="btnLoadCloud" onclick="loadFromSupabase(false)">☁️ โหลดจาก Cloud</button>
+    <button class="btn-cloud save" id="btnSaveCloud" onclick="saveToSupabase()" disabled>💾 บันทึกลง Cloud</button>
     <label for="fileInput" class="btn-upload">
       📂 นำเข้าไฟล์ (.xlsx, .xls, .csv, .json)
     </label>
@@ -577,6 +668,23 @@
 </header>
 
 <div class="container">
+  <!-- ตั้งค่า Supabase และสถานะการจำข้อมูล -->
+  <div class="card">
+    <div class="card-header" style="margin-bottom: 10px; padding-bottom: 8px;">
+      <h2>☁️ การเชื่อมต่อ Supabase (ตาราง: app_database)</h2>
+      <span id="cloudStatusBadge" style="font-size: 0.84rem; font-weight: 600; color: #0d9488;">พร้อมใช้งาน Cloud</span>
+    </div>
+    <div class="supabase-bar">
+      <input type="text" id="sbUrlInput" class="sb-input" value="https://dthmrxvdkcsqjqyzngqy.supabase.co/rest/v1/" placeholder="Supabase URL">
+      <input type="password" id="sbKeyInput" class="sb-input" value="sb_publishable_bEUsK1wiYnOCGmLnxjqaWA_ixKi_Hfh" placeholder="Supabase publishable / anon key">
+      <button class="btn-save-cfg" onclick="saveSupabaseConfig()">บันทึกการเชื่อมต่อ</button>
+    </div>
+    <div class="sync-meta">
+      <div id="datasetMetaText">ไฟล์ล่าสุด: - | Revision: - | อัปเดต: -</div>
+      <div id="localCacheText">แคชในเครื่อง: ว่างเปล่า</div>
+    </div>
+  </div>
+
   <!-- สรุปภาพรวม -->
   <div class="stats-grid">
     <div class="stat-card">
@@ -678,7 +786,7 @@
         <tbody id="tableBody">
           <tr>
             <td colspan="5" class="empty-state">
-              กรุณากดปุ่ม <strong>"นำเข้าไฟล์"</strong> ด้านบนขวาเพื่อเริ่มต้นตรวจสอบข้อมูล
+              กรุณากดปุ่ม <strong>"นำเข้าไฟล์"</strong> หรือกด <strong>"โหลดจาก Cloud"</strong> เพื่อเริ่มต้นตรวจสอบข้อมูล
             </td>
           </tr>
         </tbody>
@@ -698,6 +806,16 @@
 </div>
 
 <script>
+  // ค่าเริ่มต้นของ Supabase ตามที่กำหนด
+  const DEFAULT_SB_URL = 'https://dthmrxvdkcsqjqyzngqy.supabase.co/rest/v1/';
+  const DEFAULT_SB_KEY = 'sb_publishable_bEUsK1wiYnOCGmLnxjqaWA_ixKi_Hfh';
+  const SB_TABLE = 'app_database';
+  const DATASET_ROW_ID = 'listsplit_main';
+
+  // คีย์สำหรับเก็บค่าเชื่อมต่อ Supabase และแคชในเบราว์เซอร์
+  const STORAGE_CFG_KEY = 'listsplit_supabase_cfg_v1';
+  const STORAGE_CACHE_KEY = 'listsplit_dataset_cache_v1';
+
   // รายชื่อพยัญชนะไทย ก-ฮ + ฤ
   const THAI_CONSONANTS = [
     'ก','ข','ฃ','ค','ฅ','ฆ','ง','จ','ฉ','ช','ซ','ฌ','ญ','ฎ','ฏ','ฐ','ฑ','ฒ','ณ',
@@ -753,7 +871,14 @@
   let pageSize = 100;
   let totalPages = 1;
 
-  // สร้างปุ่มเจ้าหน้าที่เริ่มต้น
+  // ข้อมูลเมตาของชุดข้อมูล
+  let datasetMeta = {
+    fileName: '-',
+    revision: 0,
+    totalRawRows: 0,
+    updatedAt: '-'
+  };
+
   function initStaffGrid() {
     const grid = document.getElementById('staffGrid');
     grid.innerHTML = STAFF_LIST.map(st => `
@@ -764,7 +889,6 @@
     `).join('');
   }
 
-  // สร้างปุ่ม ก-ฮ เริ่มต้น
   function initAlphaGrid() {
     const grid = document.getElementById('alphaGrid');
     grid.innerHTML = THAI_CONSONANTS.map(char => `
@@ -779,6 +903,206 @@
   initStaffGrid();
   initAlphaGrid();
 
+  // แปลง URL ให้เป็น REST endpoint ของตาราง app_database
+  function buildRestEndpoint(rawUrl, tableName, querySuffix = '') {
+    let base = (rawUrl || DEFAULT_SB_URL).trim().replace(/\/+$/, '');
+    if (!base.endsWith('/rest/v1')) {
+      base = `${base}/rest/v1`;
+    }
+    return `${base}/${tableName}${querySuffix}`;
+  }
+
+  function getSupabaseConfig() {
+    const url = (document.getElementById('sbUrlInput').value || DEFAULT_SB_URL).trim();
+    const key = (document.getElementById('sbKeyInput').value || DEFAULT_SB_KEY).trim();
+    return { url, key };
+  }
+
+  function saveSupabaseConfig() {
+    const cfg = getSupabaseConfig();
+    if (!cfg.url || !cfg.key) {
+      alert('กรุณากรอก Supabase URL และ Key ให้ครบถ้วน');
+      return;
+    }
+    localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(cfg));
+    document.getElementById('cloudStatusBadge').textContent = 'บันทึกการเชื่อมต่อแล้ว';
+    document.getElementById('cloudStatusBadge').style.color = '#059669';
+    alert('บันทึกการเชื่อมต่อ Supabase เรียบร้อยแล้ว');
+  }
+
+  function loadSavedConfig() {
+    try {
+      const raw = localStorage.getItem(STORAGE_CFG_KEY);
+      if (!raw) {
+        document.getElementById('sbUrlInput').value = DEFAULT_SB_URL;
+        document.getElementById('sbKeyInput').value = DEFAULT_SB_KEY;
+        return;
+      }
+      const cfg = JSON.parse(raw);
+      document.getElementById('sbUrlInput').value = cfg.url || DEFAULT_SB_URL;
+      document.getElementById('sbKeyInput').value = cfg.key || DEFAULT_SB_KEY;
+    } catch (e) {
+      document.getElementById('sbUrlInput').value = DEFAULT_SB_URL;
+      document.getElementById('sbKeyInput').value = DEFAULT_SB_KEY;
+    }
+  }
+
+  // บันทึกชุดข้อมูลลงตาราง app_database ใน Supabase
+  async function saveToSupabase() {
+    const cfg = getSupabaseConfig();
+    if (!cfg.url || !cfg.key) {
+      alert('กรุณากรอก Supabase URL และ Key ก่อนบันทึกลง Cloud');
+      return;
+    }
+    if (!allRecords.length) {
+      alert('ยังไม่มีข้อมูลสำหรับบันทึก');
+      return;
+    }
+
+    showLoading(true, 'กำลังบันทึกลง Supabase (app_database)...');
+    try {
+      const nextRev = (datasetMeta.revision || 0) + 1;
+      const nowIso = new Date().toISOString();
+      const nowStr = new Date().toLocaleString('th-TH');
+
+      const payloadObj = {
+        fileName: datasetMeta.fileName || 'uploaded_file',
+        revision: nextRev,
+        totalRawRows: datasetMeta.totalRawRows || allRecords.length,
+        records: allRecords
+      };
+
+      const bodyRows = [{
+        id: DATASET_ROW_ID,
+        updated_at: nowIso,
+        updated_by: 'ListSplit Web App',
+        payload: payloadObj
+      }];
+
+      const endpoint = buildRestEndpoint(cfg.url, SB_TABLE, '?on_conflict=id');
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': cfg.key,
+          'Authorization': `Bearer ${cfg.key}`,
+          'Prefer': 'resolution=merge-duplicates,return=representation'
+        },
+        body: JSON.stringify(bodyRows)
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText}`);
+      }
+
+      datasetMeta.revision = nextRev;
+      datasetMeta.updatedAt = nowStr;
+      persistLocalCache(allRecords, datasetMeta);
+      updateMetaDisplay();
+      document.getElementById('cloudStatusBadge').textContent = `ซิงค์ Cloud สำเร็จ (Rev #${nextRev})`;
+      document.getElementById('cloudStatusBadge').style.color = '#059669';
+      alert(`บันทึกลงตาราง app_database เรียบร้อยแล้ว (Revision #${nextRev})`);
+    } catch (err) {
+      alert('บันทึกลง Supabase ไม่สำเร็จ: ' + err.message);
+    } finally {
+      showLoading(false);
+    }
+  }
+
+  // โหลดชุดข้อมูลล่าสุดจากตาราง app_database ใน Supabase
+  async function loadFromSupabase(silent = false) {
+    const cfg = getSupabaseConfig();
+    if (!cfg.url || !cfg.key) {
+      if (!silent) alert('กรุณากรอก Supabase URL และ Key ก่อนโหลดจาก Cloud');
+      return;
+    }
+
+    if (!silent) showLoading(true, 'กำลังโหลดข้อมูลจาก Supabase (app_database)...');
+    try {
+      const endpoint = buildRestEndpoint(
+        cfg.url,
+        SB_TABLE,
+        `?id=eq.${encodeURIComponent(DATASET_ROW_ID)}&select=id,updated_at,updated_by,payload`
+      );
+      const res = await fetch(endpoint, {
+        headers: {
+          'apikey': cfg.key,
+          'Authorization': `Bearer ${cfg.key}`
+        }
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText}`);
+      }
+
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) {
+        if (!silent) alert('ยังไม่พบข้อมูลที่บันทึกไว้ในตาราง app_database');
+        return;
+      }
+
+      const row = rows[0];
+      const pl = row.payload || {};
+      const loadedRecords = Array.isArray(pl.records) ? pl.records : [];
+      const meta = {
+        fileName: pl.fileName || 'Cloud Dataset',
+        revision: pl.revision || 1,
+        totalRawRows: pl.totalRawRows || loadedRecords.length,
+        updatedAt: row.updated_at ? new Date(row.updated_at).toLocaleString('th-TH') : new Date().toLocaleString('th-TH')
+      };
+
+      applyLoadedDataset(loadedRecords, meta, true);
+      document.getElementById('cloudStatusBadge').textContent = `โหลดจาก Cloud แล้ว (Rev #${meta.revision})`;
+      document.getElementById('cloudStatusBadge').style.color = '#0d9488';
+      if (!silent) alert(`โหลดข้อมูลจาก Supabase สำเร็จ (${loadedRecords.length.toLocaleString()} แปลง)`);
+    } catch (err) {
+      if (!silent) alert('โหลดข้อมูลจาก Supabase ไม่สำเร็จ: ' + err.message);
+    } finally {
+      if (!silent) showLoading(false);
+    }
+  }
+
+  // เก็บแคชในเครื่อง (localStorage)
+  function persistLocalCache(records, meta) {
+    try {
+      const serialized = JSON.stringify({ records, meta });
+      localStorage.setItem(STORAGE_CACHE_KEY, serialized);
+      document.getElementById('localCacheText').textContent =
+        `แคชในเครื่อง: ${records.length.toLocaleString()} แปลง (${meta.fileName})`;
+    } catch (e) {
+      document.getElementById('localCacheText').textContent =
+        'แคชในเครื่อง: ขนาดไฟล์ใหญ่เกินโควตา LocalStorage (ใช้ปุ่มบันทึกลง Cloud แทน)';
+    }
+  }
+
+  function tryLoadLocalCache() {
+    try {
+      const raw = localStorage.getItem(STORAGE_CACHE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.records) || parsed.records.length === 0) return false;
+      applyLoadedDataset(parsed.records, parsed.meta || {
+        fileName: 'Cached File',
+        revision: 0,
+        totalRawRows: parsed.records.length,
+        updatedAt: '-'
+      }, false);
+      document.getElementById('localCacheText').textContent =
+        `แคชในเครื่อง: ${parsed.records.length.toLocaleString()} แปลง (${datasetMeta.fileName})`;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function updateMetaDisplay() {
+    document.getElementById('fileNameDisplay').textContent = `ไฟล์: ${datasetMeta.fileName}`;
+    document.getElementById('datasetMetaText').textContent =
+      `ไฟล์ล่าสุด: ${datasetMeta.fileName} | Revision: #${datasetMeta.revision} | อัปเดต: ${datasetMeta.updatedAt}`;
+  }
+
   // ถอดรหัสข้อความภาษาไทย รองรับทั้ง UTF-8 และ Windows-874 (TIS-620)
   function decodeThaiBuffer(buffer) {
     try {
@@ -786,9 +1110,7 @@
       if (!utf8Text.includes('\uFFFD')) {
         return utf8Text;
       }
-    } catch (e) {
-      // ไม่ใช่ UTF-8 แท้ -> ใช้ windows-874 (TIS-620)
-    }
+    } catch (e) {}
     return new TextDecoder('windows-874').decode(buffer);
   }
 
@@ -815,7 +1137,6 @@
       return XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '', raw: false });
     }
 
-    // กรณีไฟล์ .csv
     const csvText = decodeThaiBuffer(buffer);
     const workbook = XLSX.read(csvText, { type: 'string', raw: false });
     const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
@@ -847,7 +1168,6 @@
     const file = e.target.files[0];
     if (!file) return;
 
-    document.getElementById('fileNameDisplay').textContent = `ไฟล์: ${file.name}`;
     showLoading(true, 'กำลังอ่านไฟล์และแยกหมวดหมู่ข้อมูล...');
 
     setTimeout(() => {
@@ -855,7 +1175,7 @@
       reader.onload = function(evt) {
         try {
           const rows = parseFileToRows(file.name, evt.target.result);
-          processRows(rows);
+          processRows(rows, file.name);
         } catch (err) {
           alert('เกิดข้อผิดพลาดในการอ่านไฟล์: ' + err.message);
           showLoading(false);
@@ -865,7 +1185,7 @@
     }, 50);
   });
 
-  function processRows(rows) {
+  function processRows(rows, fileName) {
     if (!rows || rows.length < 2) {
       alert('ไม่พบข้อมูลในไฟล์');
       showLoading(false);
@@ -890,19 +1210,8 @@
       return;
     }
 
-    allRecords = [];
-    categoryMap = {
-      CORP: { records: [], owners: new Set() }
-    };
-    THAI_CONSONANTS.forEach(c => {
-      categoryMap[c] = { records: [], owners: new Set() };
-    });
-
+    const parsedList = [];
     const seenParcels = new Set();
-    const personOwnersAll = new Set();
-    const corpOwnersAll = new Set();
-    let personParcelCount = 0;
-    let corpParcelCount = 0;
 
     for (let i = 1; i < rows.length; i++) {
       const row = rows[i];
@@ -929,42 +1238,9 @@
 
       const ownerTypeNum = parseInt(ownerTypeRaw, 10);
       const isPerson = ownerTypeNum === 1;
-      let category = '';
+      const category = isPerson ? extractFirstConsonant(firstName, ownerName) : 'CORP';
 
-      if (isPerson) {
-        category = extractFirstConsonant(firstName, ownerName);
-        if (!categoryMap[category]) {
-          categoryMap[category] = { records: [], owners: new Set() };
-        }
-        categoryMap[category].records.push({
-          category,
-          ownerName,
-          parcelCode,
-          dn,
-          isPerson: true
-        });
-        if (ownerName) {
-          categoryMap[category].owners.add(ownerName);
-          personOwnersAll.add(ownerName);
-        }
-        personParcelCount++;
-      } else {
-        category = 'CORP';
-        categoryMap.CORP.records.push({
-          category: 'นิติบุคคล / อื่นๆ',
-          ownerName,
-          parcelCode,
-          dn,
-          isPerson: false
-        });
-        if (ownerName) {
-          categoryMap.CORP.owners.add(ownerName);
-          corpOwnersAll.add(ownerName);
-        }
-        corpParcelCount++;
-      }
-
-      allRecords.push({
+      parsedList.push({
         category: isPerson ? category : 'นิติบุคคล / อื่นๆ',
         catKey: isPerson ? category : 'CORP',
         ownerName,
@@ -974,6 +1250,78 @@
       });
     }
 
+    const meta = {
+      fileName,
+      revision: datasetMeta.revision || 0,
+      totalRawRows: rows.length - 1,
+      updatedAt: new Date().toLocaleString('th-TH')
+    };
+
+    applyLoadedDataset(parsedList, meta, false);
+    persistLocalCache(allRecords, datasetMeta);
+    showLoading(false);
+  }
+
+  function applyLoadedDataset(records, meta, fromCloud) {
+    allRecords = Array.isArray(records) ? records.slice() : [];
+    datasetMeta = {
+      fileName: meta.fileName || '-',
+      revision: meta.revision || 0,
+      totalRawRows: meta.totalRawRows || allRecords.length,
+      updatedAt: meta.updatedAt || '-'
+    };
+
+    categoryMap = {
+      CORP: { records: [], owners: new Set() }
+    };
+    THAI_CONSONANTS.forEach(c => {
+      categoryMap[c] = { records: [], owners: new Set() };
+    });
+
+    const personOwnersAll = new Set();
+    const corpOwnersAll = new Set();
+    let personParcelCount = 0;
+    let corpParcelCount = 0;
+
+    for (let i = 0; i < allRecords.length; i++) {
+      const rec = allRecords[i];
+      const isPerson = Boolean(rec.isPerson);
+      const catKey = rec.catKey || (isPerson ? rec.category : 'CORP');
+
+      if (isPerson) {
+        if (!categoryMap[catKey]) {
+          categoryMap[catKey] = { records: [], owners: new Set() };
+        }
+        categoryMap[catKey].records.push({
+          category: rec.category || catKey,
+          catKey,
+          ownerName: rec.ownerName || '',
+          parcelCode: rec.parcelCode || '',
+          dn: rec.dn || '',
+          isPerson: true
+        });
+        if (rec.ownerName) {
+          categoryMap[catKey].owners.add(rec.ownerName);
+          personOwnersAll.add(rec.ownerName);
+        }
+        personParcelCount++;
+      } else {
+        categoryMap.CORP.records.push({
+          category: 'นิติบุคคล / อื่นๆ',
+          catKey: 'CORP',
+          ownerName: rec.ownerName || '',
+          parcelCode: rec.parcelCode || '',
+          dn: rec.dn || '',
+          isPerson: false
+        });
+        if (rec.ownerName) {
+          categoryMap.CORP.owners.add(rec.ownerName);
+          corpOwnersAll.add(rec.ownerName);
+        }
+        corpParcelCount++;
+      }
+    }
+
     const collator = new Intl.Collator('th');
     allRecords.sort((a, b) => collator.compare(a.ownerName, b.ownerName));
     Object.keys(categoryMap).forEach(key => {
@@ -981,7 +1329,7 @@
     });
 
     document.getElementById('statTotalParcels').textContent = allRecords.length.toLocaleString();
-    document.getElementById('statRawRows').textContent = `จากทั้งหมด ${(rows.length - 1).toLocaleString()} แถวในไฟล์`;
+    document.getElementById('statRawRows').textContent = `จากทั้งหมด ${Number(datasetMeta.totalRawRows || 0).toLocaleString()} แถวในไฟล์`;
     document.getElementById('statPersonParcels').textContent = `${personParcelCount.toLocaleString()} แปลง`;
     document.getElementById('statPersonOwners').textContent = `${personOwnersAll.size.toLocaleString()} รายชื่อ (ไม่ซ้ำ)`;
     document.getElementById('statCorpParcels').textContent = `${corpParcelCount.toLocaleString()} แปลง`;
@@ -998,13 +1346,20 @@
       }
     });
 
-    document.getElementById('btnExportAllParcels').disabled = allRecords.length === 0;
-    document.getElementById('btnExportUniqueOwners').disabled = allRecords.length === 0;
+    const hasData = allRecords.length > 0;
+    document.getElementById('btnExportAllParcels').disabled = !hasData;
+    document.getElementById('btnExportUniqueOwners').disabled = !hasData;
+    document.getElementById('btnSaveCloud').disabled = !hasData;
+
+    if (!fromCloud && hasData) {
+      persistLocalCache(allRecords, datasetMeta);
+    }
+
+    updateMetaDisplay();
     currentStaffId = 'ALL_STAFF';
     currentCategory = 'ALL';
     updateStaffUI();
     selectCategory('ALL');
-    showLoading(false);
   }
 
   function getStaffRecords(staffId) {
@@ -1291,6 +1646,16 @@
       .replace(/>/g, '>')
       .replace(/"/g, '"');
   }
+
+  // เริ่มต้นโหลดค่าเชื่อมต่อและลองดึงข้อมูลจากแคช / Cloud
+  window.addEventListener('DOMContentLoaded', () => {
+    loadSavedConfig();
+    const loadedCache = tryLoadLocalCache();
+    const cfg = getSupabaseConfig();
+    if (cfg.url && cfg.key) {
+      loadFromSupabase(!loadedCache);
+    }
+  });
 </script>
 
 </body>
