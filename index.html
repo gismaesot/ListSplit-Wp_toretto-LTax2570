@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-title">LTAX Data App — V1.3</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --warn: #d97706;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: #111827;
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .ver-badge {
+      background: #2563eb;
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .sync-status {
+      font-size: 13px;
+      color: #d1d5db;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+    .banner-update {
+      display: none;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button, .btn-label {
+      border: none;
+      border-radius: 7px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f9fafb; }
+    .btn-warn { background: var(--warn); color: #fff; }
+    input[type="file"] { display: none; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .meta-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+    .meta-box strong {
+      display: block;
+      color: var(--text);
+      font-size: 14px;
+      margin-top: 2px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background: #f3f4f6;
+      font-weight: 600;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 420px;
+    }
+    .empty {
+      text-align: center;
+      padding: 28px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>ระบบจัดการฐานข้อมูล</h1>
+      <span class="ver-badge" id="version-badge">V1.3</span>
+    </div>
+    <div class="sync-status" id="sync-status">พร้อมใช้งาน</div>
+  </header>
+
+  <div class="container">
+    <div class="banner-update" id="remote-update-banner">
+      <div>
+        <strong>พบข้อมูลฐานข้อมูลใหม่จากเครื่องอื่น!</strong>
+        <span id="remote-update-detail"></span>
+      </div>
+      <button class="btn-warn" id="btn-apply-remote">โหลดข้อมูลใหม่เข้าเครื่องนี้</button>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <label class="btn-label btn-primary" for="file-input">
+          นำเข้าไฟล์ฐานข้อมูล (.json / .csv)
+        </label>
+        <input type="file" id="file-input" accept=".json,.csv" />
+
+        <button class="btn-outline" id="btn-sync-now">ซิงก์ข้อมูลล่าสุด</button>
+        <button class="btn-success" id="btn-export-json">ส่งออกฐานข้อมูล (.json)</button>
+        <button class="btn-outline" id="btn-clear-local">ล้างข้อมูลในเครื่อง</button>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          ชื่อไฟล์ล่าสุด
+          <strong id="meta-filename">-</strong>
+        </div>
+        <div class="meta-box">
+          จำนวนรายการทั้งหมด
+          <strong id="meta-count">0</strong>
+        </div>
+        <div class="meta-box">
+          อัปเดตล่าสุด (เวลา)
+          <strong id="meta-updated">-</strong>
+        </div>
+        <div class="meta-box">
+          รหัสข้อมูล (Revision)
+          <strong id="meta-rev">-</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>ตัวอย่างข้อมูลที่จำไว้ในระบบ (แสดงสูงสุด 100 แถวแรก)</strong>
+      <div class="table-wrap" id="data-preview">
+        <div class="empty">ยังไม่มีข้อมูลฐานข้อมูล กด "นำเข้าไฟล์ฐานข้อมูล" เพื่อเริ่มต้น</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ตั้งค่าเวอร์ชันแอป (รอบนี้ V1.3 -> รอบถัดไป V1.4 ... -> V1.9 -> V2.0)
+    // =========================================================================
+    const APP_VERSION = "V1.3";
+
+    // =========================================================================
+    // 2. จุดวาง URL และ Key ของ Supabase
+    //    - เปลี่ยน enabled: false เป็น enabled: true
+    //    - วาง Project URL แทน https://YOUR-PROJECT-ID.supabase.co
+    //    - วาง anon key แทน YOUR-SUPABASE-ANON-KEY
+    // =========================================================================
+    const CLOUD_CONFIG = {
+      enabled: false,
+      url: "https://dthmrxvdkcsqjqyzngqy.supabase.co/rest/v1/",
+      anonKey: "sb_publishable_bEUsK1wiYnOCGmLnxjqaWA_ixKi_Hfh",
+      docId: "ltax-main-db",
+      pollIntervalMs: 15000
+    };
+
+    const STORAGE_KEY = "LTAX_APP_DB_STATE_V1";
+    const DEVICE_KEY = "LTAX_APP_DEVICE_ID";
+
+    function getDeviceId() {
+      let id = localStorage.getItem(DEVICE_KEY);
+      if (!id) {
+        id = "DEV-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+        localStorage.setItem(DEVICE_KEY, id);
+      }
+      return id;
+    }
+
+    const DEVICE_ID = getDeviceId();
+
+    let state = {
+      fileName: "-",
+      rows: [],
+      updatedAt: null,
+      updatedBy: DEVICE_ID,
+      rev: 0
+    };
+
+    let pendingRemoteState = null;
+
+    document.getElementById("version-badge").textContent = APP_VERSION;
+    document.getElementById("page-title").textContent = `LTAX Data App — ${APP_VERSION}`;
+
+    function setStatus(msg) {
+      document.getElementById("sync-status").textContent = `${msg} • เครื่อง: ${DEVICE_ID}`;
+    }
+
+    function saveLocalState(nextState) {
+      state = nextState;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderUI();
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.rows)) {
+            state = parsed;
+          }
+        }
+      } catch (err) {
+        console.error("โหลดข้อมูลจากเครื่องไม่สำเร็จ:", err);
+      }
+      renderUI();
+    }
+
+    function parseCSV(text) {
+      const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
+      if (lines.length === 0) return [];
+      const splitRow = (row) => {
+        const result = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < row.length; i++) {
+          const ch = row[i];
+          if (ch === '"') {
+            if (inQuotes && row[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === "," && !inQuotes) {
+            result.push(cur);
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        result.push(cur);
+        return result;
+      };
+      const headers = splitRow(lines[0]).map(h => h.trim());
+      return lines.slice(1).map(line => {
+        const cols = splitRow(line);
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h || `col_${idx + 1}`] = cols[idx] ?? "";
+        });
+        return obj;
+      });
+    }
+
+    async function handleFileImport(file) {
+      if (!file) return;
+      setStatus("กำลังอ่านไฟล์...");
+      const text = await file.text();
+      let rows = [];
+
+      if (file.name.toLowerCase().endsWith(".json")) {
+        const json = JSON.parse(text);
+        if (Array.isArray(json)) {
+          rows = json;
+        } else if (json && Array.isArray(json.rows)) {
+          rows = json.rows;
+        } else if (json && Array.isArray(json.data)) {
+          rows = json.data;
+        } else {
+          throw new Error("รูปแบบ JSON ต้องเป็น Array ของรายการข้อมูล");
+        }
+      } else if (file.name.toLowerCase().endsWith(".csv")) {
+        rows = parseCSV(text);
+      } else {
+        throw new Error("รองรับเฉพาะไฟล์ .json หรือ .csv");
+      }
+
+      const nextState = {
+        fileName: file.name,
+        rows,
+        updatedAt: new Date().toISOString(),
+        updatedBy: DEVICE_ID,
+        rev: (Number(state.rev) || 0) + 1
+      };
+
+      saveLocalState(nextState);
+      setStatus("บันทึกในเครื่องแล้ว กำลังส่งขึ้นส่วนกลาง...");
+
+      if (CLOUD_CONFIG.enabled) {
+        await pushToCloud(nextState);
+        setStatus("ซิงก์ข้อมูลใหม่ขึ้นส่วนกลางเรียบร้อย");
+      } else {
+        setStatus("จำข้อมูลในเครื่องแล้ว (เปิด Cloud เพื่อซิงก์ข้ามเครื่อง)");
+      }
+    }
+
+    function cloudHeaders() {
+      return {
+        "apikey": CLOUD_CONFIG.anonKey,
+        "Authorization": `Bearer ${CLOUD_CONFIG.anonKey}`,
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates"
+      };
+    }
+
+    async function pushToCloud(targetState) {
+      const endpoint = `${CLOUD_CONFIG.url}/rest/v1/app_database`;
+      const body = [{
+        id: CLOUD_CONFIG.docId,
+        updated_at: targetState.updatedAt,
+        updated_by: targetState.updatedBy,
+        payload: targetState
+      }];
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: cloudHeaders(),
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        throw new Error(`อัปโหลดขึ้นส่วนกลางไม่สำเร็จ (${res.status})`);
+      }
+    }
+
+    async function pullFromCloud({ silent = false } = {}) {
+      if (!CLOUD_CONFIG.enabled) {
+        if (!silent) setStatus("ยังไม่ได้เปิดใช้งาน Cloud Config");
+        return;
+      }
+      if (!silent) setStatus("กำลังตรวจสอบข้อมูลล่าสุดจากส่วนกลาง...");
+
+      const endpoint = `${CLOUD_CONFIG.url}/rest/v1/app_database?id=eq.${encodeURIComponent(CLOUD_CONFIG.docId)}&select=payload,updated_at,updated_by`;
+      const res = await fetch(endpoint, {
+        method: "GET",
+        headers: {
+          "apikey": CLOUD_CONFIG.anonKey,
+          "Authorization": `Bearer ${CLOUD_CONFIG.anonKey}`
+        }
+      });
+      if (!res.ok) {
+        throw new Error(`ดึงข้อมูลจากส่วนกลางไม่สำเร็จ (${res.status})`);
+      }
+
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0 || !rows[0].payload) {
+        if (!silent) setStatus("ยังไม่มีข้อมูลบนส่วนกลาง");
+        return;
+      }
+
+      const remotePayload = rows[0].payload;
+      const localRev = Number(state.rev) || 0;
+      const remoteRev = Number(remotePayload.rev) || 0;
+
+      if (remoteRev > localRev) {
+        pendingRemoteState = remotePayload;
+        const banner = document.getElementById("remote-update-banner");
+        document.getElementById("remote-update-detail").textContent =
+          ` ไฟล์: ${remotePayload.fileName} (${remotePayload.rows.length} รายการ) โดย ${remotePayload.updatedBy}`;
+        banner.style.display = "flex";
+        setStatus(`มีข้อมูลใหม่ Rev #${remoteRev} รออัปเดต`);
+      } else if (!silent) {
+        setStatus(`ข้อมูลเป็นปัจจุบันแล้ว (Rev #${localRev})`);
+      }
+    }
+
+    function renderUI() {
+      document.getElementById("meta-filename").textContent = state.fileName || "-";
+      document.getElementById("meta-count").textContent = (state.rows || []).length.toLocaleString("th-TH");
+      document.getElementById("meta-updated").textContent = state.updatedAt
+        ? new Date(state.updatedAt).toLocaleString("th-TH")
+        : "-";
+      document.getElementById("meta-rev").textContent = state.rev ? `#${state.rev}` : "-";
+
+      const wrap = document.getElementById("data-preview");
+      const rows = state.rows || [];
+      if (rows.length === 0) {
+        wrap.innerHTML = `<div class="empty">ยังไม่มีข้อมูลฐานข้อมูล กด "นำเข้าไฟล์ฐานข้อมูล" เพื่อเริ่มต้น</div>`;
+        return;
+      }
+
+      const previewRows = rows.slice(0, 100);
+      const headers = Array.from(
+        previewRows.reduce((set, item) => {
+          if (item && typeof item === "object") {
+            Object.keys(item).forEach(k => set.add(k));
+          }
+          return set;
+        }, new Set())
+      );
+
+      const thead = `<thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>`;
+      const tbody = `<tbody>${previewRows.map(r =>
+        `<tr>${headers.map(h => `<td>${escapeHtml(r[h] ?? "")}</td>`).join("")}</tr>`
+      ).join("")}</tbody>`;
+
+      wrap.innerHTML = `<table>${thead}${tbody}</table>`;
+    }
+
+    function escapeHtml(val) {
+      return String(val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("file-input").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      try {
+        await handleFileImport(file);
+      } catch (err) {
+        alert(err.message || "เกิดข้อผิดพลาดในการนำเข้าไฟล์");
+        setStatus("นำเข้าไฟล์ไม่สำเร็จ");
+      }
+    });
+
+    document.getElementById("btn-sync-now").addEventListener("click", async () => {
+      try {
+        await pullFromCloud({ silent: false });
+      } catch (err) {
+        setStatus(err.message);
+      }
+    });
+
+    document.getElementById("btn-apply-remote").addEventListener("click", () => {
+      if (!pendingRemoteState) return;
+      saveLocalState(pendingRemoteState);
+      pendingRemoteState = null;
+      document.getElementById("remote-update-banner").style.display = "none";
+      setStatus(`อัปเดตข้อมูลเป็น Rev #${state.rev} เรียบร้อย`);
+    });
+
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.rows || [], null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-${APP_VERSION}-rev${state.rev || 0}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btn-clear-local").addEventListener("click", () => {
+      if (!confirm("ต้องการล้างข้อมูลที่จำไว้ในเครื่องนี้ใช่หรือไม่?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = { fileName: "-", rows: [], updatedAt: null, updatedBy: DEVICE_ID, rev: 0 };
+      renderUI();
+      setStatus("ล้างข้อมูลในเครื่องแล้ว");
+    });
+
+    loadLocalState();
+    if (CLOUD_CONFIG.enabled) {
+      pullFromCloud({ silent: true }).catch(() => {});
+      setInterval(() => {
+        pullFromCloud({ silent: true }).catch(() => {});
+      }, CLOUD_CONFIG.pollIntervalMs);
+    }
+  </script>
+</body>
+</html>
