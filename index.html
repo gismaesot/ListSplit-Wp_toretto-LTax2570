@@ -4,9 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ListSplit — ระบบตรวจสอบและจัดหมวดหมู่ข้อมูลแปลงที่ดิน</title>
-<!-- โหลด SheetJS สำหรับอ่าน/ส่งออก Excel และ CSV ความเร็วสูง -->
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-<!-- ฟอนต์ภาษาไทย Sarabun & Prompt -->
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -129,7 +127,7 @@
     background: #1d4ed8;
   }
 
-  /* Modal ตั้งค่า User / รหัสผ่าน */
+  /* Modals */
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -144,10 +142,14 @@
   .modal-card {
     background: #ffffff;
     width: 100%;
-    max-width: 440px;
+    max-width: 460px;
     border-radius: 14px;
     padding: 24px;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+  }
+
+  .modal-card.wide {
+    max-width: 820px;
   }
 
   .modal-card h3 {
@@ -185,11 +187,19 @@
     border-bottom: none;
   }
 
+  .log-table-wrap {
+    max-height: 380px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
   .modal-actions {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
     margin-top: 16px;
+    flex-wrap: wrap;
   }
 
   .btn-secondary {
@@ -269,7 +279,7 @@
     color: #e2e8f0;
   }
 
-  .btn-account {
+  .btn-admin-only {
     display: none;
     background: rgba(255, 255, 255, 0.16);
     color: white;
@@ -281,15 +291,15 @@
     border: 1px solid rgba(255, 255, 255, 0.25);
     font-size: 0.84rem;
     transition: background 0.15s;
-  }
-
-  .btn-account.visible {
-    display: inline-flex;
     align-items: center;
     gap: 6px;
   }
 
-  .btn-account:hover {
+  .btn-admin-only.visible {
+    display: inline-flex;
+  }
+
+  .btn-admin-only:hover {
     background: rgba(255, 255, 255, 0.26);
   }
 
@@ -311,6 +321,7 @@
   }
 
   .btn-upload {
+    display: none;
     background: #10b981;
     color: white;
     font-family: 'Prompt', sans-serif;
@@ -318,13 +329,16 @@
     padding: 9px 18px;
     border-radius: 8px;
     cursor: pointer;
-    display: inline-flex;
     align-items: center;
     gap: 8px;
     transition: all 0.2s;
     border: none;
     font-size: 0.92rem;
     box-shadow: 0 2px 6px rgba(16, 185, 129, 0.4);
+  }
+
+  .btn-upload.visible {
+    display: inline-flex;
   }
 
   .btn-upload:hover {
@@ -353,7 +367,12 @@
   }
 
   .btn-cloud.save {
+    display: none;
     background: #6366f1;
+  }
+
+  .btn-cloud.save.visible {
+    display: inline-flex;
   }
 
   .btn-cloud.save:hover:not(:disabled) {
@@ -759,6 +778,16 @@
     color: #0f766e;
   }
 
+  .badge-ok {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .badge-fail {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
   /* Pagination */
   .pagination {
     display: flex;
@@ -832,10 +861,11 @@
 <div class="login-overlay" id="loginOverlay">
   <form class="login-card" id="loginForm" onsubmit="handleLogin(event)">
     <h2>🔐 เข้าสู่ระบบ ListSplit</h2>
-    <p>กรุณากรอก User และรหัสผ่านเพื่อเข้าใช้งานข้อมูลแปลงที่ดิน</p>
+    <p>เลือกหรือกรอก User และรหัสผ่านเพื่อเข้าใช้งาน รหัสเดิมจากLTAX3000</p>
     <div class="form-group">
-      <label for="loginUser">User</label>
-      <input type="text" id="loginUser" autocomplete="username" placeholder="กรอก User" required>
+      <label for="loginUser">User (คลิกเลือกจากรายการหรือพิมพ์)</label>
+      <input type="text" id="loginUser" list="userDatalist" autocomplete="username" placeholder="เลือกหรือกรอก User" onchange="handleUserInputChange()" required>
+      <datalist id="userDatalist"></datalist>
     </div>
     <div class="form-group">
       <label for="loginPass">รหัสผ่าน</label>
@@ -846,7 +876,7 @@
   </form>
 </div>
 
-<!-- โมดอลตั้งค่า User / รหัสผ่าน (เฉพาะ admin เท่านั้น) -->
+<!-- โมดอลตั้งค่า User / รหัสผ่าน (เฉพาะ admin) -->
 <div class="modal-backdrop" id="accountModal">
   <div class="modal-card">
     <h3>🔑 ตั้งค่า User / รหัสผ่าน (เฉพาะ admin)</h3>
@@ -865,9 +895,40 @@
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" onclick="closeAccountModal()">ปิด</button>
-        <button type="submit" class="btn-cloud save">บันทึก User / รหัสผ่าน</button>
+        <button type="submit" class="btn-cloud save visible">บันทึก User / รหัสผ่าน</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- โมดอลดูรายงานประวัติการเข้าสู่ระบบย้อนหลัง (เฉพาะ admin) -->
+<div class="modal-backdrop" id="loginLogsModal">
+  <div class="modal-card wide">
+    <h3>📜 รายงานประวัติการเข้าสู่ระบบย้อนหลัง (เฉพาะ admin)</h3>
+    <p id="loginLogsSubtitle">รวมประวัติการเข้าสู่ระบบจากทุกเครื่องบน Cloud</p>
+
+    <div class="log-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 60px;">ลำดับ</th>
+            <th style="width: 190px;">วัน / เวลา</th>
+            <th style="width: 150px;">User</th>
+            <th style="width: 130px;">สถานะ</th>
+            <th>อุปกรณ์ / เบราว์เซอร์</th>
+          </tr>
+        </thead>
+        <tbody id="loginLogsBody">
+          <tr><td colspan="5" class="empty-state">กำลังโหลดประวัติ...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-cloud" onclick="fetchLoginLogs(false)">🔄 รีเฟรชจาก Cloud</button>
+      <button type="button" class="btn-export" onclick="exportLoginLogsExcel()">📥 ส่งออกรายงาน Excel</button>
+      <button type="button" class="btn-secondary" onclick="closeLoginLogsModal()">ปิด</button>
+    </div>
   </div>
 </div>
 
@@ -884,11 +945,12 @@
     </div>
     <div class="upload-area">
       <span class="user-pill" id="currentUserBadge">ผู้ใช้: -</span>
-      <button class="btn-account" id="btnOpenAccount" onclick="openAccountModal()">🔑 ตั้งค่า User / รหัสผ่าน</button>
+      <button class="btn-admin-only" id="btnOpenLogs" onclick="openLoginLogsModal()">📜 ประวัติล็อกอิน</button>
+      <button class="btn-admin-only" id="btnOpenAccount" onclick="openAccountModal()">🔑 ตั้งค่า User / รหัสผ่าน</button>
       <span id="fileNameDisplay" style="font-size: 0.88rem; color: #93c5fd;">ยังไม่ได้เลือกไฟล์</span>
       <button class="btn-cloud" id="btnLoadCloud" onclick="loadFromSupabase(false)">☁️ โหลดจาก Cloud</button>
       <button class="btn-cloud save" id="btnSaveCloud" onclick="saveToSupabase(false)" disabled>💾 บันทึกลง Cloud</button>
-      <label for="fileInput" class="btn-upload">
+      <label for="fileInput" class="btn-upload" id="btnUploadLabel">
         📂 นำเข้าไฟล์ (.xlsx, .xls, .csv, .json)
       </label>
       <input type="file" id="fileInput" accept=".xlsx, .xls, .csv, .json">
@@ -999,7 +1061,7 @@
           <tbody id="tableBody">
             <tr>
               <td colspan="6" class="empty-state">
-                กรุณากดปุ่ม <strong>"นำเข้าไฟล์"</strong> หรือกด <strong>"โหลดจาก Cloud"</strong> เพื่อเริ่มต้นตรวจสอบข้อมูล
+                กรุณากดปุ่ม <strong>"โหลดจาก Cloud"</strong> เพื่อเริ่มต้นตรวจสอบข้อมูล
               </td>
             </tr>
           </tbody>
@@ -1035,6 +1097,7 @@
   };
   const STORAGE_USERS_KEY = 'listsplit_auth_users_v1';
   const AUTH_SESSION_KEY = 'listsplit_auth_user_v1';
+  const LAST_SELECTED_USER_KEY = 'listsplit_last_selected_user_v1';
 
   function loadUsers() {
     try {
@@ -1053,14 +1116,35 @@
     return (username || '').trim().toLowerCase() === 'admin';
   }
 
-  // ค่าเชื่อมต่อ Supabase (ทำงานเบื้องหลัง ไม่แสดงกล่องตั้งค่าบนหน้าจอ)
+  function populateUserDatalist() {
+    const dl = document.getElementById('userDatalist');
+    const names = Object.keys(authUsers);
+    dl.innerHTML = names.map(u => `<option value="${escapeHtml(u)}"></option>`).join('');
+
+    const lastUser = localStorage.getItem(LAST_SELECTED_USER_KEY);
+    const inputEl = document.getElementById('loginUser');
+    if (lastUser && Object.prototype.hasOwnProperty.call(authUsers, lastUser)) {
+      inputEl.value = lastUser;
+    }
+  }
+
+  function handleUserInputChange() {
+    const val = document.getElementById('loginUser').value.trim();
+    if (val) {
+      localStorage.setItem(LAST_SELECTED_USER_KEY, val);
+    }
+  }
+
+  // ค่าเชื่อมต่อ Supabase
   const SB_URL = 'https://dthmrxvdkcsqjqyzngqy.supabase.co/rest/v1/';
   const SB_KEY = 'sb_publishable_bEUsK1wiYnOCGmLnxjqaWA_ixKi_Hfh';
   const SB_TABLE = 'app_database';
   const DATASET_ROW_ID = 'listsplit_main';
+  const LOGIN_LOGS_ROW_ID = 'listsplit_login_logs';
 
-  // คีย์สำหรับเก็บแคชในเบราว์เซอร์
+  // แคชในหน่วยความจำและ localStorage
   const STORAGE_CACHE_KEY = 'listsplit_dataset_cache_v1';
+  let loginLogsCache = [];
 
   // รายชื่อพยัญชนะไทย ก-ฮ + ฤ
   const THAI_CONSONANTS = [
@@ -1082,12 +1166,10 @@
     { id: 'jack', name: 'เจ๊ก', cats: ['ณ','ม','CORP'] }
   ];
 
-  // ฟังก์ชันจัดรูปแบบชื่อเพื่อเปรียบเทียบการตัดออก (ตัดช่องว่างทั้งหมดและเครื่องหมาย * ออก)
   function normalizeForExclusion(str) {
     return (str || '').toString().replace(/[\s\*]+/g, '').trim();
   }
 
-  // รายชื่อหน่วยงานราชการ/สาธารณะ ที่ต้องตัดออกไม่นำมาตรวจและแสดง
   const RAW_EXCLUDED_OWNERS = [
     'กรม กรมทางหลวง',
     'กรม ทางหลวง',
@@ -1104,10 +1186,8 @@
   ];
   const EXCLUDED_OWNER_SET = new Set(RAW_EXCLUDED_OWNERS.map(normalizeForExclusion));
 
-  // คำนำหน้าชื่อทั่วไป
   const PREFIX_REGEX = /^(ว่าที่\s*ร\.ต\.|ว่าที่ร้อยตรี|จ\.ส\.อ\.|จ\.ส\.ท\.|จ\.ส\.ต\.|ส\.อ\.|ส\.ท\.|ส\.ต\.|ร\.ต\.อ\.|ร\.ต\.ท\.|ร\.ต\.ต\.|พ\.ต\.อ\.|พ\.ต\.ท\.|พ\.ต\.ต\.|ด\.ต\.|น\.ส\.|ด\.ช\.|ด\.ญ\.|นางสาว|นาย|นาง|คุณ|พระ|สามเณร|ดร\.|ผศ\.|รศ\.|ศ\.|ม\.ร\.ว\.|ม\.ล\.|พล\.ต\.อ\.|พล\.ต\.ท\.|พล\.ต\.ต\.|พล\.อ\.|พล\.ท\.|พล\.ต\.|พ\.อ\.|พ\.ท\.|พ\.ต\.|ร\.อ\.|ร\.ท\.|ร\.ต\.)\s*/i;
 
-  // ตัวแปรเก็บข้อมูลหลัก
   let allRecords = [];
   let categoryMap = {};
   let currentStaffId = 'ALL_STAFF';
@@ -1118,7 +1198,6 @@
   let totalPages = 1;
   let appInitialized = false;
 
-  // ข้อมูลเมตาของชุดข้อมูล
   let datasetMeta = {
     fileName: '-',
     revision: 0,
@@ -1127,35 +1206,202 @@
     updatedAt: '-'
   };
 
+  function buildRestEndpoint(tableName, querySuffix = '') {
+    let base = SB_URL.trim().replace(/\/+$/, '');
+    if (!base.endsWith('/rest/v1')) {
+      base = `${base}/rest/v1`;
+    }
+    return `${base}/${tableName}${querySuffix}`;
+  }
+
+  // บันทึกประวัติล็อกอินแบบไม่ค้าง (ไม่รอให้ขัดจังหวะการเข้าสู่ระบบ)
+  async function recordLoginEvent(username, success) {
+    try {
+      const nowIso = new Date().toISOString();
+      const nowDisplay = new Date().toLocaleString('th-TH', {
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+      const ua = navigator.userAgent || 'Unknown';
+
+      const res = await fetch(
+        buildRestEndpoint(SB_TABLE, `?id=eq.${encodeURIComponent(LOGIN_LOGS_ROW_ID)}&select=id,payload`),
+        {
+          headers: {
+            'apikey': SB_KEY,
+            'Authorization': `Bearer ${SB_KEY}`
+          }
+        }
+      );
+
+      let existingLogs = [];
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].payload && Array.isArray(rows[0].payload.logs)) {
+          existingLogs = rows[0].payload.logs;
+        }
+      }
+
+      const newEntry = {
+        timestampIso: nowIso,
+        timestampText: nowDisplay,
+        user: username || '-',
+        status: success ? 'สำเร็จ' : 'รหัสผ่านไม่ถูกต้อง',
+        device: ua.slice(0, 120)
+      };
+
+      const updatedLogs = [newEntry, ...existingLogs].slice(0, 2000);
+      loginLogsCache = updatedLogs;
+
+      await fetch(buildRestEndpoint(SB_TABLE, '?on_conflict=id'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SB_KEY,
+          'Authorization': `Bearer ${SB_KEY}`,
+          'Prefer': 'resolution=merge-duplicates,return=minimal'
+        },
+        body: JSON.stringify([{
+          id: LOGIN_LOGS_ROW_ID,
+          updated_at: nowIso,
+          updated_by: username || 'guest',
+          payload: { logs: updatedLogs }
+        }])
+      });
+    } catch (e) {}
+  }
+
+  async function fetchLoginLogs(silent = false) {
+    const currentUser = sessionStorage.getItem(AUTH_SESSION_KEY);
+    if (!isAdminUser(currentUser)) return;
+
+    if (!silent) {
+      document.getElementById('loginLogsBody').innerHTML =
+        `<tr><td colspan="5" class="empty-state">กำลังดึงประวัติจาก Cloud...</td></tr>`;
+    }
+
+    try {
+      const res = await fetch(
+        buildRestEndpoint(SB_TABLE, `?id=eq.${encodeURIComponent(LOGIN_LOGS_ROW_ID)}&select=id,updated_at,payload`),
+        {
+          headers: {
+            'apikey': SB_KEY,
+            'Authorization': `Bearer ${SB_KEY}`
+          }
+        }
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+      const logs = (Array.isArray(rows) && rows[0] && rows[0].payload && Array.isArray(rows[0].payload.logs))
+        ? rows[0].payload.logs
+        : [];
+      loginLogsCache = logs;
+      renderLoginLogsTable(logs);
+    } catch (err) {
+      document.getElementById('loginLogsBody').innerHTML =
+        `<tr><td colspan="5" class="empty-state">โหลดประวัติไม่สำเร็จ: ${escapeHtml(err.message)}</td></tr>`;
+    }
+  }
+
+  function renderLoginLogsTable(logs) {
+    const tbody = document.getElementById('loginLogsBody');
+    document.getElementById('loginLogsSubtitle').textContent =
+      `พบประวัติทั้งหมด ${logs.length.toLocaleString()} รายการ (รวมทุกเครื่องบน Cloud)`;
+
+    if (!logs.length) {
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-state">ยังไม่มีประวัติการเข้าสู่ระบบ</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = logs.map((item, idx) => {
+      const ok = item.status === 'สำเร็จ';
+      return `
+        <tr>
+          <td>${(idx + 1).toLocaleString()}</td>
+          <td style="font-family: monospace;">${escapeHtml(item.timestampText || '-')}</td>
+          <td style="font-weight: 600;">${escapeHtml(item.user || '-')}</td>
+          <td><span class="badge ${ok ? 'badge-ok' : 'badge-fail'}">${escapeHtml(item.status || '-')}</span></td>
+          <td style="font-size: 0.82rem; color: var(--text-muted);">${escapeHtml(item.device || '-')}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openLoginLogsModal() {
+    if (!isAdminUser(sessionStorage.getItem(AUTH_SESSION_KEY))) {
+      alert('ดูรายงานประวัติได้เฉพาะ admin เท่านั้น');
+      return;
+    }
+    document.getElementById('loginLogsModal').style.display = 'flex';
+    fetchLoginLogs(false);
+  }
+
+  function closeLoginLogsModal() {
+    document.getElementById('loginLogsModal').style.display = 'none';
+  }
+
+  function exportLoginLogsExcel() {
+    if (!isAdminUser(sessionStorage.getItem(AUTH_SESSION_KEY))) return;
+    if (!loginLogsCache.length) {
+      alert('ไม่มีข้อมูลประวัติสำหรับส่งออก');
+      return;
+    }
+    const rows = loginLogsCache.map((item, idx) => ({
+      'ลำดับ': idx + 1,
+      'วัน / เวลา': item.timestampText || '',
+      'User': item.user || '',
+      'สถานะ': item.status || '',
+      'อุปกรณ์ / เบราว์เซอร์': item.device || ''
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'ประวัติล็อกอิน');
+    XLSX.writeFile(wb, 'ListSplit_ประวัติการเข้าสู่ระบบ.xlsx');
+  }
+
   function handleLogin(e) {
     e.preventDefault();
     const userInput = document.getElementById('loginUser').value.trim();
     const passInput = document.getElementById('loginPass').value;
     const errEl = document.getElementById('loginError');
 
+    if (userInput) {
+      localStorage.setItem(LAST_SELECTED_USER_KEY, userInput);
+    }
+
     if (Object.prototype.hasOwnProperty.call(authUsers, userInput) && authUsers[userInput] === passInput) {
       sessionStorage.setItem(AUTH_SESSION_KEY, userInput);
       errEl.textContent = '';
       unlockApp(userInput);
+      recordLoginEvent(userInput, true);
     } else {
       errEl.textContent = 'User หรือรหัสผ่านไม่ถูกต้อง';
+      recordLoginEvent(userInput || '(ไม่ได้กรอก)', false);
     }
   }
 
   function logout() {
     closeAccountModal();
+    closeLoginLogsModal();
     sessionStorage.removeItem(AUTH_SESSION_KEY);
-    document.getElementById('loginUser').value = '';
+    populateUserDatalist();
     document.getElementById('loginPass').value = '';
     document.getElementById('loginError').textContent = '';
     document.getElementById('appShell').classList.add('locked');
     document.getElementById('loginOverlay').style.display = 'flex';
   }
 
+  function applyRolePermissions(username) {
+    const admin = isAdminUser(username);
+    document.getElementById('btnOpenAccount').classList.toggle('visible', admin);
+    document.getElementById('btnOpenLogs').classList.toggle('visible', admin);
+    document.getElementById('btnUploadLabel').classList.toggle('visible', admin);
+    document.getElementById('btnSaveCloud').classList.toggle('visible', admin);
+  }
+
   function unlockApp(username) {
     document.getElementById('currentUserBadge').textContent = `ผู้ใช้: ${username}`;
-    const btnAccount = document.getElementById('btnOpenAccount');
-    btnAccount.classList.toggle('visible', isAdminUser(username));
+    applyRolePermissions(username);
 
     document.getElementById('loginOverlay').style.display = 'none';
     document.getElementById('appShell').classList.remove('locked');
@@ -1170,8 +1416,7 @@
   }
 
   function openAccountModal() {
-    const currentUser = sessionStorage.getItem(AUTH_SESSION_KEY);
-    if (!isAdminUser(currentUser)) {
+    if (!isAdminUser(sessionStorage.getItem(AUTH_SESSION_KEY))) {
       alert('เมนูนี้สงวนไว้สำหรับผู้ดูแลระบบ (admin) เท่านั้น');
       return;
     }
@@ -1203,8 +1448,7 @@
 
   function saveUserCredential(e) {
     e.preventDefault();
-    const currentUser = sessionStorage.getItem(AUTH_SESSION_KEY);
-    if (!isAdminUser(currentUser)) {
+    if (!isAdminUser(sessionStorage.getItem(AUTH_SESSION_KEY))) {
       alert('ไม่มีสิทธิ์บันทึกข้อมูลผู้ใช้');
       return;
     }
@@ -1214,6 +1458,7 @@
 
     authUsers[u] = p;
     localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(authUsers));
+    populateUserDatalist();
     renderUserListBox();
     document.getElementById('cfgUsername').value = '';
     document.getElementById('cfgPassword').value = '';
@@ -1221,10 +1466,10 @@
   }
 
   function removeUserCredential(u) {
-    const currentUser = sessionStorage.getItem(AUTH_SESSION_KEY);
-    if (!isAdminUser(currentUser) || isAdminUser(u)) return;
+    if (!isAdminUser(sessionStorage.getItem(AUTH_SESSION_KEY)) || isAdminUser(u)) return;
     delete authUsers[u];
     localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(authUsers));
+    populateUserDatalist();
     renderUserListBox();
   }
 
@@ -1249,16 +1494,11 @@
     `).join('');
   }
 
-  function buildRestEndpoint(tableName, querySuffix = '') {
-    let base = SB_URL.trim().replace(/\/+$/, '');
-    if (!base.endsWith('/rest/v1')) {
-      base = `${base}/rest/v1`;
-    }
-    return `${base}/${tableName}${querySuffix}`;
-  }
-
-  // บันทึกชุดข้อมูลลงตาราง app_database ใน Supabase (silent = true เมื่อบันทึกอัตโนมัติหลังนำเข้าไฟล์)
   async function saveToSupabase(silent = false) {
+    if (!isAdminUser(sessionStorage.getItem(AUTH_SESSION_KEY))) {
+      if (!silent) alert('การบันทึกลง Cloud ทำได้เฉพาะ admin เท่านั้น');
+      return;
+    }
     if (!allRecords.length) {
       if (!silent) alert('ยังไม่มีข้อมูลสำหรับบันทึก');
       return;
@@ -1269,7 +1509,7 @@
       const nextRev = (datasetMeta.revision || 0) + 1;
       const nowIso = new Date().toISOString();
       const nowStr = new Date().toLocaleString('th-TH');
-      const activeUser = sessionStorage.getItem(AUTH_SESSION_KEY) || 'ListSplit Web App';
+      const activeUser = sessionStorage.getItem(AUTH_SESSION_KEY) || 'admin';
 
       const payloadObj = {
         fileName: datasetMeta.fileName || 'uploaded_file',
@@ -1279,15 +1519,7 @@
         records: allRecords
       };
 
-      const bodyRows = [{
-        id: DATASET_ROW_ID,
-        updated_at: nowIso,
-        updated_by: activeUser,
-        payload: payloadObj
-      }];
-
-      const endpoint = buildRestEndpoint(SB_TABLE, '?on_conflict=id');
-      const res = await fetch(endpoint, {
+      const res = await fetch(buildRestEndpoint(SB_TABLE, '?on_conflict=id'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1295,7 +1527,12 @@
           'Authorization': `Bearer ${SB_KEY}`,
           'Prefer': 'resolution=merge-duplicates,return=representation'
         },
-        body: JSON.stringify(bodyRows)
+        body: JSON.stringify([{
+          id: DATASET_ROW_ID,
+          updated_at: nowIso,
+          updated_by: activeUser,
+          payload: payloadObj
+        }])
       });
 
       if (!res.ok) {
@@ -1315,20 +1552,18 @@
     }
   }
 
-  // โหลดชุดข้อมูลล่าสุดจากตาราง app_database ใน Supabase
   async function loadFromSupabase(silent = false) {
     if (!silent) showLoading(true, 'กำลังโหลดข้อมูลจาก Cloud...');
     try {
-      const endpoint = buildRestEndpoint(
-        SB_TABLE,
-        `?id=eq.${encodeURIComponent(DATASET_ROW_ID)}&select=id,updated_at,updated_by,payload`
-      );
-      const res = await fetch(endpoint, {
-        headers: {
-          'apikey': SB_KEY,
-          'Authorization': `Bearer ${SB_KEY}`
+      const res = await fetch(
+        buildRestEndpoint(SB_TABLE, `?id=eq.${encodeURIComponent(DATASET_ROW_ID)}&select=id,updated_at,updated_by,payload`),
+        {
+          headers: {
+            'apikey': SB_KEY,
+            'Authorization': `Bearer ${SB_KEY}`
+          }
         }
-      });
+      );
 
       if (!res.ok) {
         const errText = await res.text();
@@ -1363,11 +1598,9 @@
     }
   }
 
-  // เก็บแคชในเครื่อง (localStorage)
   function persistLocalCache(records, meta) {
     try {
-      const serialized = JSON.stringify({ records, meta });
-      localStorage.setItem(STORAGE_CACHE_KEY, serialized);
+      localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify({ records, meta }));
     } catch (e) {}
   }
 
@@ -1400,18 +1633,14 @@
       `แยกหมวดพยัญชนะ ก - ฮ (ตัดสระนำ) และหมวดนิติบุคคล / อื่นๆ | Rev #${datasetMeta.revision} (${datasetMeta.updatedAt})`;
   }
 
-  // ถอดรหัสข้อความภาษาไทย รองรับทั้ง UTF-8 และ Windows-874 (TIS-620)
   function decodeThaiBuffer(buffer) {
     try {
       const utf8Text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
-      if (!utf8Text.includes('\uFFFD')) {
-        return utf8Text;
-      }
+      if (!utf8Text.includes('\uFFFD')) return utf8Text;
     } catch (e) {}
     return new TextDecoder('windows-874').decode(buffer);
   }
 
-  // แปลงข้อมูลจากไฟล์ (.xlsx, .xls, .csv, .json) เป็น rows แบบ Array of Arrays
   function parseFileToRows(fileName, buffer) {
     const lower = (fileName || '').toLowerCase();
 
@@ -1419,7 +1648,7 @@
       const jsonText = decodeThaiBuffer(buffer);
       const parsed = JSON.parse(jsonText);
       const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.data) ? parsed.data : []);
-      if (list.length === 0) return [];
+      if (!list.length) return [];
       const keys = Object.keys(list[0]);
       const rows = [keys];
       for (let i = 0; i < list.length; i++) {
@@ -1440,28 +1669,26 @@
     return XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '', raw: false });
   }
 
-  // ดึงพยัญชนะตัวแรก (ตัดสระนำหน้าออก เช่น เอ -> อ, ไพบูลย์ -> พ)
   function extractFirstConsonant(rawFirstName, rawFullName) {
     let target = (rawFirstName || '').toString().trim();
-
     if (!target && rawFullName) {
       target = rawFullName.toString().trim().replace(PREFIX_REGEX, '').trim();
       target = target.replace(PREFIX_REGEX, '').trim();
     }
-
     if (!target) return 'ไม่ระบุ';
-
     for (let i = 0; i < target.length; i++) {
-      const ch = target[i];
-      if (CONSONANT_SET.has(ch)) {
-        return ch;
-      }
+      if (CONSONANT_SET.has(target[i])) return target[i];
     }
     return 'อื่นๆ';
   }
 
-  // จัดการอัปโหลดไฟล์ และบันทึกอัตโนมัติลง Cloud
   document.getElementById('fileInput').addEventListener('change', function(e) {
+    if (!isAdminUser(sessionStorage.getItem(AUTH_SESSION_KEY))) {
+      alert('การนำเข้าไฟล์ทำได้เฉพาะ admin เท่านั้น');
+      e.target.value = '';
+      return;
+    }
+
     const file = e.target.files[0];
     if (!file) return;
 
@@ -1485,7 +1712,7 @@
         }
       };
       reader.readAsArrayBuffer(file);
-    }, 50);
+    }, 30);
   });
 
   function processRows(rows, fileName) {
@@ -1518,7 +1745,7 @@
 
     for (let i = 1; i < rows.length; i++) {
       const row = rows[i];
-      if (!row || row.length === 0) continue;
+      if (!row || !row.length) continue;
 
       const parcelCode = (row[idxParcel] ?? '').toString().trim();
       const dn = (row[idxDn] ?? '').toString().trim();
@@ -1529,20 +1756,16 @@
 
       if (!parcelCode && !dn && !ownerName) continue;
 
-      const normalizedOwner = normalizeForExclusion(ownerName);
-      if (EXCLUDED_OWNER_SET.has(normalizedOwner)) {
+      if (EXCLUDED_OWNER_SET.has(normalizeForExclusion(ownerName))) {
         excludedCount++;
         continue;
       }
 
       const parcelKey = `${dn}||${parcelCode}`;
-      if (seenParcels.has(parcelKey)) {
-        continue;
-      }
+      if (seenParcels.has(parcelKey)) continue;
       seenParcels.add(parcelKey);
 
-      const ownerTypeNum = parseInt(ownerTypeRaw, 10);
-      const isPerson = ownerTypeNum === 1;
+      const isPerson = parseInt(ownerTypeRaw, 10) === 1;
       const category = isPerson ? extractFirstConsonant(firstName, ownerName) : 'CORP';
 
       parsedList.push({
@@ -1584,9 +1807,7 @@
       updatedAt: meta.updatedAt || '-'
     };
 
-    categoryMap = {
-      CORP: { records: [], owners: new Set() }
-    };
+    categoryMap = { CORP: { records: [], owners: new Set() } };
     THAI_CONSONANTS.forEach(c => {
       categoryMap[c] = { records: [], owners: new Set() };
     });
@@ -1603,9 +1824,7 @@
       const docTypeVal = (rec.docType ?? rec.ldoc_name ?? '').toString().trim();
 
       if (isPerson) {
-        if (!categoryMap[catKey]) {
-          categoryMap[catKey] = { records: [], owners: new Set() };
-        }
+        if (!categoryMap[catKey]) categoryMap[catKey] = { records: [], owners: new Set() };
         categoryMap[catKey].records.push({
           category: rec.category || catKey,
           catKey,
@@ -1655,12 +1874,9 @@
     STAFF_LIST.forEach(st => {
       const totalEl = document.getElementById(`staffTotal_${st.id}`);
       if (!totalEl) return;
-      if (!st.cats) {
-        totalEl.textContent = `(${allRecords.length.toLocaleString()} แปลง)`;
-      } else {
-        const sumParcels = getStaffRecords(st.id).length;
-        totalEl.textContent = `(${sumParcels.toLocaleString()} แปลง)`;
-      }
+      totalEl.textContent = !st.cats
+        ? `(${allRecords.length.toLocaleString()} แปลง)`
+        : `(${getStaffRecords(st.id).length.toLocaleString()} แปลง)`;
     });
 
     const hasData = allRecords.length > 0;
@@ -1689,9 +1905,7 @@
       const rec = allRecords[i];
       if (allowedSet.has(rec.catKey)) {
         const key = `${rec.dn}||${rec.parcelCode}`;
-        if (!uniqueByParcel.has(key)) {
-          uniqueByParcel.set(key, rec);
-        }
+        if (!uniqueByParcel.has(key)) uniqueByParcel.set(key, rec);
       }
     }
     return Array.from(uniqueByParcel.values());
@@ -1750,8 +1964,7 @@
     }
 
     const corpBtn = document.getElementById('btnCorp');
-    const corpAllowed = !allowedSet || allowedSet.has('CORP');
-    corpBtn.style.display = corpAllowed ? 'flex' : 'none';
+    corpBtn.style.display = (!allowedSet || allowedSet.has('CORP')) ? 'flex' : 'none';
     const corpData = categoryMap.CORP || { records: [], owners: new Set() };
     document.getElementById('countCorp').textContent = `${corpData.records.length.toLocaleString()} แปลง`;
     document.getElementById('ownerCorpText').textContent = `${corpData.owners.size.toLocaleString()} รายชื่อ (ไม่ซ้ำ)`;
@@ -1760,15 +1973,11 @@
     THAI_CONSONANTS.forEach(char => {
       const btn = document.getElementById(`btn_${char}`);
       if (!btn) return;
-      const isVisible = !allowedSet || allowedSet.has(char);
-      btn.style.display = isVisible ? 'flex' : 'none';
-
+      btn.style.display = (!allowedSet || allowedSet.has(char)) ? 'flex' : 'none';
       const data = categoryMap[char] || { records: [], owners: new Set() };
-      const pCount = data.records.length;
-      const oCount = data.owners.size;
-      document.getElementById(`count_${char}`).textContent = `${pCount.toLocaleString()} แปลง`;
-      document.getElementById(`owner_${char}`).textContent = `${oCount.toLocaleString()} ราย`;
-      btn.disabled = pCount === 0;
+      document.getElementById(`count_${char}`).textContent = `${data.records.length.toLocaleString()} แปลง`;
+      document.getElementById(`owner_${char}`).textContent = `${data.owners.size.toLocaleString()} ราย`;
+      btn.disabled = data.records.length === 0;
     });
   }
 
@@ -1826,24 +2035,16 @@
 
   function applyFilterAndRender() {
     const query = document.getElementById('searchInput').value.trim().toLowerCase();
-    let source = [];
+    let source = currentCategory === 'ALL'
+      ? (currentStaffId === 'ALL_STAFF' ? allRecords : getStaffRecords(currentStaffId))
+      : (categoryMap[currentCategory]?.records || []);
 
-    if (currentCategory === 'ALL') {
-      source = currentStaffId === 'ALL_STAFF' ? allRecords : getStaffRecords(currentStaffId);
-    } else {
-      source = categoryMap[currentCategory]?.records || [];
-    }
-
-    if (!query) {
-      filteredRecords = source;
-    } else {
-      filteredRecords = source.filter(item =>
-        item.ownerName.toLowerCase().includes(query) ||
-        (item.docType || '').toLowerCase().includes(query) ||
-        item.parcelCode.toLowerCase().includes(query) ||
-        item.dn.toLowerCase().includes(query)
-      );
-    }
+    filteredRecords = !query ? source : source.filter(item =>
+      item.ownerName.toLowerCase().includes(query) ||
+      (item.docType || '').toLowerCase().includes(query) ||
+      item.parcelCode.toLowerCase().includes(query) ||
+      item.dn.toLowerCase().includes(query)
+    );
 
     totalPages = Math.max(1, Math.ceil(filteredRecords.length / pageSize));
     currentPage = 1;
@@ -1854,7 +2055,7 @@
     const tbody = document.getElementById('tableBody');
     const paginationBar = document.getElementById('paginationBar');
 
-    if (filteredRecords.length === 0) {
+    if (!filteredRecords.length) {
       tbody.innerHTML = `<tr><td colspan="6" class="empty-state">ไม่พบข้อมูลในหมวดหมู่หรือคำค้นหานี้</td></tr>`;
       paginationBar.style.display = 'none';
       return;
@@ -1868,7 +2069,6 @@
     for (let i = 0; i < slice.length; i++) {
       const item = slice[i];
       const badgeClass = item.isPerson ? 'badge-person' : 'badge-corp';
-
       html += `
         <tr>
           <td>${(startIdx + i + 1).toLocaleString()}</td>
@@ -1880,7 +2080,6 @@
         </tr>
       `;
     }
-
     tbody.innerHTML = html;
 
     paginationBar.style.display = 'flex';
@@ -1899,10 +2098,8 @@
     renderTable();
   }
 
-  // ส่งออกทุกแปลงและทุกรายชื่อในหมวดที่เลือก
   function exportAllParcelsInCategory() {
-    if (filteredRecords.length === 0) return;
-
+    if (!filteredRecords.length) return;
     const exportData = filteredRecords.map((item, index) => ({
       'ลำดับ': index + 1,
       'หมวด': item.category,
@@ -1911,45 +2108,38 @@
       'parcel_code': item.parcelCode,
       'เลขที่เอกสาร': item.dn
     }));
-
     const ws = XLSX.utils.json_to_sheet(exportData);
     const wb = XLSX.utils.book_new();
     const staff = STAFF_LIST.find(s => s.id === currentStaffId);
     const staffPrefix = currentStaffId !== 'ALL_STAFF' && staff ? `${staff.name}_` : '';
     const catLabel = currentCategory === 'ALL' ? 'รวมทุกหมวด' : (currentCategory === 'CORP' ? 'นิติบุคคล_อื่นๆ' : `หมวด_${currentCategory}`);
-    const sheetName = `ทุกแปลง_${staffPrefix}${catLabel}`.slice(0, 31);
-    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    XLSX.utils.book_append_sheet(wb, ws, `ทุกแปลง_${staffPrefix}${catLabel}`.slice(0, 31));
     XLSX.writeFile(wb, `ListSplit_ทุกแปลง_${staffPrefix}${catLabel}.xlsx`);
   }
 
-  // ส่งออกเฉพาะรายชื่อที่ไม่ซ้ำกันในหมวดที่เลือก
   function exportUniqueOwnersInCategory() {
-    if (filteredRecords.length === 0) return;
-
+    if (!filteredRecords.length) return;
     const seenNames = new Set();
     const uniqueRows = [];
 
     for (let i = 0; i < filteredRecords.length; i++) {
-      const item = filteredRecords[i];
-      const name = (item.ownerName || '').trim();
+      const name = (filteredRecords[i].ownerName || '').trim();
       if (!name || seenNames.has(name)) continue;
       seenNames.add(name);
       uniqueRows.push({
         'ลำดับ': uniqueRows.length + 1,
-        'หมวด': item.category,
+        'หมวด': filteredRecords[i].category,
         'ชื่อเจ้าของ': name
       });
     }
-
-    if (uniqueRows.length === 0) return;
+    if (!uniqueRows.length) return;
 
     const ws = XLSX.utils.json_to_sheet(uniqueRows);
     const wb = XLSX.utils.book_new();
     const staff = STAFF_LIST.find(s => s.id === currentStaffId);
     const staffPrefix = currentStaffId !== 'ALL_STAFF' && staff ? `${staff.name}_` : '';
     const catLabel = currentCategory === 'ALL' ? 'รวมทุกหมวด' : (currentCategory === 'CORP' ? 'นิติบุคคล_อื่นๆ' : `หมวด_${currentCategory}`);
-    const sheetName = `รายชื่อ_${staffPrefix}${catLabel}`.slice(0, 31);
-    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    XLSX.utils.book_append_sheet(wb, ws, `รายชื่อ_${staffPrefix}${catLabel}`.slice(0, 31));
     XLSX.writeFile(wb, `ListSplit_รายชื่อ_${staffPrefix}${catLabel}.xlsx`);
   }
 
@@ -1968,6 +2158,7 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
+    populateUserDatalist();
     const savedUser = sessionStorage.getItem(AUTH_SESSION_KEY);
     if (savedUser && Object.prototype.hasOwnProperty.call(authUsers, savedUser)) {
       unlockApp(savedUser);
