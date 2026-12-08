@@ -1,534 +1,1297 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title id="page-title">LTAX Data App — V1.3</title>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --success: #059669;
-      --warn: #d97706;
-      --border: #e5e7eb;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    header {
-      background: #111827;
-      color: #fff;
-      padding: 14px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 600;
-    }
-    .ver-badge {
-      background: #2563eb;
-      color: #fff;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-    .sync-status {
-      font-size: 13px;
-      color: #d1d5db;
-    }
-    .container {
-      max-width: 1100px;
-      margin: 20px auto;
-      padding: 0 16px;
-    }
-    .banner-update {
-      display: none;
-      background: #fef3c7;
-      border: 1px solid #f59e0b;
-      color: #92400e;
-      padding: 12px 16px;
-      border-radius: 8px;
-      margin-bottom: 16px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-    button, .btn-label {
-      border: none;
-      border-radius: 7px;
-      padding: 9px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: 0.15s;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-outline {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-outline:hover { background: #f9fafb; }
-    .btn-warn { background: var(--warn); color: #fff; }
-    input[type="file"] { display: none; }
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .meta-box {
-      background: #f9fafb;
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 8px;
-    }
-    .meta-box strong {
-      display: block;
-      color: var(--text);
-      font-size: 14px;
-      margin-top: 2px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      margin-top: 12px;
-    }
-    th, td {
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      text-align: left;
-    }
-    th {
-      background: #f3f4f6;
-      font-weight: 600;
-    }
-    .table-wrap {
-      overflow-x: auto;
-      max-height: 420px;
-    }
-    .empty {
-      text-align: center;
-      padding: 28px;
-      color: var(--muted);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ListSplit — ระบบตรวจสอบและจัดหมวดหมู่ข้อมูลแปลงที่ดิน</title>
+<!-- โหลด SheetJS สำหรับอ่าน/ส่งออก Excel และ CSV ความเร็วสูง -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<!-- ฟอนต์ภาษาไทย Sarabun & Prompt -->
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1e40af;
+    --primary-light: #3b82f6;
+    --primary-bg: #eff6ff;
+    --accent: #0d9488;
+    --accent-bg: #f0fdfa;
+    --staff-active: #4338ca;
+    --bg-main: #f1f5f9;
+    --card-bg: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    line-height: 1.45;
+    padding-bottom: 40px;
+  }
+
+  h1, h2, h3, .font-prompt {
+    font-family: 'Prompt', sans-serif;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: white;
+    padding: 18px 32px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .header-title h1 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-title p {
+    font-size: 0.88rem;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+
+  /* Upload Button */
+  .upload-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-upload {
+    background: #10b981;
+    color: white;
+    font-family: 'Prompt', sans-serif;
+    font-weight: 500;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    border: none;
+    font-size: 0.95rem;
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.4);
+  }
+
+  .btn-upload:hover {
+    background: #059669;
+    transform: translateY(-1px);
+  }
+
+  #fileInput {
+    display: none;
+  }
+
+  .container {
+    max-width: 1440px;
+    margin: 20px auto;
+    padding: 0 20px;
+  }
+
+  /* Stats Dashboard */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--card-bg);
+    padding: 15px 20px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    border-left: 5px solid var(--primary);
+  }
+
+  .stat-card.green { border-left-color: #10b981; }
+  .stat-card.teal { border-left-color: #0d9488; }
+
+  .stat-label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .stat-value {
+    font-family: 'Prompt', sans-serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-top: 2px;
+  }
+
+  .stat-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Section Box */
+  .card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .card-header h2 {
+    font-size: 1.1rem;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Staff Buttons Grid */
+  .staff-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .staff-btn {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 9px 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .staff-btn:hover {
+    border-color: var(--staff-active);
+    background: #eef2ff;
+    transform: translateY(-1px);
+  }
+
+  .staff-btn.active {
+    background: var(--staff-active);
+    border-color: var(--staff-active);
+    color: white;
+    box-shadow: 0 4px 10px rgba(67, 56, 202, 0.28);
+  }
+
+  .staff-btn.active .staff-total {
+    color: #e0e7ff;
+  }
+
+  .staff-name {
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .staff-total {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--staff-active);
+    margin-top: 3px;
+  }
+
+  /* Special Category & All Button */
+  .special-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .cat-special-btn {
+    flex: 1;
+    min-width: 220px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 9px 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .cat-special-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .cat-special-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    box-shadow: 0 3px 8px rgba(13, 148, 136, 0.28);
+  }
+
+  .cat-special-btn.active .badge-sub {
+    color: #ccfbf1;
+  }
+
+  .cat-special-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Compact Alphabet Grid (ก-ฮ) */
+  .alpha-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 6px;
+  }
+
+  .alpha-btn {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 4px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.12s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+  }
+
+  .alpha-btn:hover:not(:disabled) {
+    border-color: var(--primary-light);
+    background: var(--primary-bg);
+    transform: translateY(-1px);
+  }
+
+  .alpha-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    box-shadow: 0 3px 7px rgba(30, 64, 175, 0.28);
+  }
+
+  .alpha-btn.active .alpha-count,
+  .alpha-btn.active .alpha-owner {
+    color: #dbeafe;
+  }
+
+  .alpha-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    background: #f8fafc;
+  }
+
+  .alpha-char {
+    font-family: 'Prompt', sans-serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .alpha-count {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-top: 2px;
+    line-height: 1.1;
+  }
+
+  .alpha-owner {
+    font-size: 0.64rem;
+    color: var(--text-muted);
+    line-height: 1.1;
+  }
+
+  /* Table & Controls */
+  .export-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .table-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 260px;
+    max-width: 420px;
+    position: relative;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 8px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  .search-box input:focus {
+    border-color: var(--primary-light);
+  }
+
+  .page-size-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .page-size-select {
+    padding: 6px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-main);
+    cursor: pointer;
+    outline: none;
+  }
+
+  .page-size-select:focus {
+    border-color: var(--primary-light);
+  }
+
+  .btn-export {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.84rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s;
+  }
+
+  .btn-export:hover:not(:disabled) {
+    background: #1d4ed8;
+  }
+
+  .btn-export.btn-export-unique {
+    background: #0d9488;
+  }
+
+  .btn-export.btn-export-unique:hover:not(:disabled) {
+    background: #0f766e;
+  }
+
+  .btn-export:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  thead {
+    background: #f8fafc;
+    border-bottom: 2px solid var(--border);
+  }
+
+  th {
+    padding: 11px 14px;
+    text-align: left;
+    font-family: 'Prompt', sans-serif;
+    font-weight: 600;
+    color: #334155;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr:hover {
+    background-color: #f1f5f9;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .badge-person {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  .badge-corp {
+    background: #ccfbf1;
+    color: #0f766e;
+  }
+
+  /* Pagination */
+  .pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .page-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .page-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Sarabun', sans-serif;
+  }
+
+  .page-btn:hover:not(:disabled) {
+    background: var(--primary-bg);
+    border-color: var(--primary-light);
+  }
+
+  .page-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Loading Overlay */
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.7);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    color: white;
+    font-family: 'Prompt', sans-serif;
+  }
+
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 5px solid rgba(255,255,255,0.2);
+    border-top-color: #10b981;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 14px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-state {
+    text-align: center;
+    padding: 45px 20px;
+    color: var(--text-muted);
+  }
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <h1>ระบบจัดการฐานข้อมูล</h1>
-      <span class="ver-badge" id="version-badge">V1.3</span>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div id="loadingText" style="font-size: 1.1rem;">กำลังอ่านและประมวลผลข้อมูล...</div>
+</div>
+
+<header class="header">
+  <div class="header-title">
+    <h1>📊 ListSplit — ระบบตรวจสอบและจัดหมวดหมู่ข้อมูลแปลงที่ดิน</h1>
+    <p>แยกหมวดพยัญชนะ ก - ฮ (ตัดสระนำ) และหมวดนิติบุคคล / อื่นๆ พร้อมแบ่งตามเจ้าหน้าที่ผู้รับผิดชอบ</p>
+  </div>
+  <div class="upload-area">
+    <span id="fileNameDisplay" style="font-size: 0.9rem; color: #93c5fd;">ยังไม่ได้เลือกไฟล์</span>
+    <label for="fileInput" class="btn-upload">
+      📂 นำเข้าไฟล์ (.xlsx, .xls, .csv, .json)
+    </label>
+    <input type="file" id="fileInput" accept=".xlsx, .xls, .csv, .json">
+  </div>
+</header>
+
+<div class="container">
+  <!-- สรุปภาพรวม -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">จำนวนแปลงที่ดินทั้งหมด (dn + parcel_code)</div>
+      <div class="stat-value" id="statTotalParcels">0</div>
+      <div class="stat-sub" id="statRawRows">จากทั้งหมด 0 แถวในไฟล์</div>
     </div>
-    <div class="sync-status" id="sync-status">พร้อมใช้งาน</div>
-  </header>
-
-  <div class="container">
-    <div class="banner-update" id="remote-update-banner">
-      <div>
-        <strong>พบข้อมูลฐานข้อมูลใหม่จากเครื่องอื่น!</strong>
-        <span id="remote-update-detail"></span>
-      </div>
-      <button class="btn-warn" id="btn-apply-remote">โหลดข้อมูลใหม่เข้าเครื่องนี้</button>
+    <div class="stat-card green">
+      <div class="stat-label">หมวดพยัญชนะ ก - ฮ</div>
+      <div class="stat-value" id="statPersonParcels">0</div>
+      <div class="stat-sub" id="statPersonOwners">0 รายชื่อ (ไม่ซ้ำ)</div>
     </div>
-
-    <div class="card">
-      <div class="toolbar">
-        <label class="btn-label btn-primary" for="file-input">
-          นำเข้าไฟล์ฐานข้อมูล (.json / .csv)
-        </label>
-        <input type="file" id="file-input" accept=".json,.csv" />
-
-        <button class="btn-outline" id="btn-sync-now">ซิงก์ข้อมูลล่าสุด</button>
-        <button class="btn-success" id="btn-export-json">ส่งออกฐานข้อมูล (.json)</button>
-        <button class="btn-outline" id="btn-clear-local">ล้างข้อมูลในเครื่อง</button>
-      </div>
-
-      <div class="meta-grid">
-        <div class="meta-box">
-          ชื่อไฟล์ล่าสุด
-          <strong id="meta-filename">-</strong>
-        </div>
-        <div class="meta-box">
-          จำนวนรายการทั้งหมด
-          <strong id="meta-count">0</strong>
-        </div>
-        <div class="meta-box">
-          อัปเดตล่าสุด (เวลา)
-          <strong id="meta-updated">-</strong>
-        </div>
-        <div class="meta-box">
-          รหัสข้อมูล (Revision)
-          <strong id="meta-rev">-</strong>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <strong>ตัวอย่างข้อมูลที่จำไว้ในระบบ (แสดงสูงสุด 100 แถวแรก)</strong>
-      <div class="table-wrap" id="data-preview">
-        <div class="empty">ยังไม่มีข้อมูลฐานข้อมูล กด "นำเข้าไฟล์ฐานข้อมูล" เพื่อเริ่มต้น</div>
-      </div>
+    <div class="stat-card teal">
+      <div class="stat-label">นิติบุคคล / อื่นๆ</div>
+      <div class="stat-value" id="statCorpParcels">0</div>
+      <div class="stat-sub" id="statCorpOwners">0 รายชื่อ (ไม่ซ้ำ)</div>
     </div>
   </div>
 
-  <script>
-    // =========================================================================
-    // 1. ตั้งค่าเวอร์ชันแอป (รอบนี้ V1.3 -> รอบถัดไป V1.4 ... -> V1.9 -> V2.0)
-    // =========================================================================
-    const APP_VERSION = "V1.3";
+  <!-- เลือกเจ้าหน้าที่และหมวดหมู่ -->
+  <div class="card">
+    <div class="card-header">
+      <h2>👤 เลือกเจ้าหน้าที่ผู้รับผิดชอบ</h2>
+      <span style="font-size: 0.85rem; color: var(--text-muted);">*คลิกชื่อเจ้าหน้าที่เพื่อแสดงเฉพาะหมวดอักษรที่รับผิดชอบ</span>
+    </div>
 
-    // =========================================================================
-    // 2. จุดวาง URL และ Key ของ Supabase
-    //    - เปลี่ยน enabled: false เป็น enabled: true
-    //    - วาง Project URL แทน https://YOUR-PROJECT-ID.supabase.co
-    //    - วาง anon key แทน YOUR-SUPABASE-ANON-KEY
-    // =========================================================================
-    const CLOUD_CONFIG = {
-      enabled: false,
-      url: "https://dthmrxvdkcsqjqyzngqy.supabase.co/rest/v1/",
-      anonKey: "sb_publishable_bEUsK1wiYnOCGmLnxjqaWA_ixKi_Hfh",
-      docId: "ltax-main-db",
-      pollIntervalMs: 15000
-    };
+    <div class="staff-grid" id="staffGrid"></div>
 
-    const STORAGE_KEY = "LTAX_APP_DB_STATE_V1";
-    const DEVICE_KEY = "LTAX_APP_DEVICE_ID";
+    <div class="card-header" style="margin-top: 6px;">
+      <h2>🗂️ หมวดอักษรและหมวดหมู่ที่แสดง</h2>
+      <span id="staffFilterHint" style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">แสดงทุกหมวด</span>
+    </div>
 
-    function getDeviceId() {
-      let id = localStorage.getItem(DEVICE_KEY);
-      if (!id) {
-        id = "DEV-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-        localStorage.setItem(DEVICE_KEY, id);
+    <div class="special-bar">
+      <button class="cat-special-btn active" id="btnAll" onclick="selectCategory('ALL')">
+        <div>
+          <div class="font-prompt" style="font-weight: 600; font-size: 0.95rem;" id="btnAllTitle">📋 แสดงทั้งหมดทุกหมวด</div>
+          <div class="badge-sub" style="font-size: 0.78rem; color: var(--text-muted);" id="btnAllSub">รวมหมวดพยัญชนะ ก - ฮ และนิติบุคคล / อื่นๆ</div>
+        </div>
+        <div class="font-prompt" style="font-weight: 700; font-size: 1.05rem;" id="countAll">0 แปลง</div>
+      </button>
+
+      <button class="cat-special-btn" id="btnCorp" onclick="selectCategory('CORP')">
+        <div>
+          <div class="font-prompt" style="font-weight: 600; font-size: 0.95rem;">🏢 รายการหมวด: นิติบุคคล / อื่นๆ</div>
+          <div class="badge-sub" style="font-size: 0.78rem; color: var(--text-muted);" id="ownerCorpText">0 รายชื่อ</div>
+        </div>
+        <div class="font-prompt" style="font-weight: 700; font-size: 1.05rem;" id="countCorp">0 แปลง</div>
+      </button>
+    </div>
+
+    <div style="font-family: 'Prompt', sans-serif; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; color: #334155;" id="alphaSectionLabel">
+      หมวดพยัญชนะ ก - ฮ
+    </div>
+    <div class="alpha-grid" id="alphaGrid"></div>
+  </div>
+
+  <!-- ตารางแสดงผล -->
+  <div class="card">
+    <div class="card-header">
+      <h2 id="tableTitle">📄 รายการข้อมูลแปลงที่ดิน (ทั้งหมด)</h2>
+      <div class="export-group">
+        <span id="filteredSummary" style="font-size: 0.9rem; font-weight: 600; color: var(--accent);"></span>
+        <button class="btn-export" id="btnExportAllParcels" onclick="exportAllParcelsInCategory()" disabled>
+          📥 ส่งออกหมวดนี้ทุกแปลง
+        </button>
+        <button class="btn-export btn-export-unique" id="btnExportUniqueOwners" onclick="exportUniqueOwnersInCategory()" disabled>
+          👤 ส่งออกรายชื่อหมวดทั้งหมด
+        </button>
+      </div>
+    </div>
+
+    <div class="table-controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="🔍 ค้นหาชื่อเจ้าของ, parcel_code, หรือ dn..." oninput="handleSearch()">
+      </div>
+      <div class="page-size-box">
+        <label for="pageSizeSelect">แสดงหน้าละ</label>
+        <select id="pageSizeSelect" class="page-size-select" onchange="handlePageSizeChange()">
+          <option value="100" selected>100</option>
+          <option value="250">250</option>
+          <option value="500">500</option>
+        </select>
+        <span>รายการ</span>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 70px;">ลำดับ</th>
+            <th style="width: 140px;">หมวด</th>
+            <th>ชื่อเจ้าของ</th>
+            <th style="width: 180px;">parcel_code</th>
+            <th style="width: 140px;">dn</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr>
+            <td colspan="5" class="empty-state">
+              กรุณากดปุ่ม <strong>"นำเข้าไฟล์"</strong> ด้านบนขวาเพื่อเริ่มต้นตรวจสอบข้อมูล
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" id="paginationBar" style="display: none;">
+      <div id="pageInfo" style="font-size: 0.9rem; color: var(--text-muted);">หน้า 1 จาก 1</div>
+      <div class="page-btns">
+        <button class="page-btn" id="btnFirst" onclick="goToPage(1)">« หน้าแรก</button>
+        <button class="page-btn" id="btnPrev" onclick="goToPage(currentPage - 1)">‹ ก่อนหน้า</button>
+        <button class="page-btn" id="btnNext" onclick="goToPage(currentPage + 1)">ถัดไป ›</button>
+        <button class="page-btn" id="btnLast" onclick="goToPage(totalPages)">หน้าสุดท้าย »</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // รายชื่อพยัญชนะไทย ก-ฮ + ฤ
+  const THAI_CONSONANTS = [
+    'ก','ข','ฃ','ค','ฅ','ฆ','ง','จ','ฉ','ช','ซ','ฌ','ญ','ฎ','ฏ','ฐ','ฑ','ฒ','ณ',
+    'ด','ต','ถ','ท','ธ','น','บ','ป','ผ','ฝ','พ','ฟ','ภ','ม','ย','ร','ล','ว','ศ',
+    'ษ','ส','ห','ฬ','อ','ฮ','ฤ'
+  ];
+  const CONSONANT_SET = new Set(THAI_CONSONANTS);
+
+  // ข้อมูลเจ้าหน้าที่ผู้รับผิดชอบ ('CORP' แทนหมวด นิติบุคคล / อื่นๆ)
+  const STAFF_LIST = [
+    { id: 'ALL_STAFF', name: 'แสดงทุกหมวด', cats: null },
+    { id: 'gif', name: 'กิ๊ฟ', cats: ['ก','ข','ค','ฆ','ง','จ','ฉ','ธ','ฬ','ฮ','ฤ'] },
+    { id: 'dut', name: 'ดัช', cats: ['ส'] },
+    { id: 'kung', name: 'กุ้ง', cats: ['ด','ต','ถ','ท','บ','ป'] },
+    { id: 'khing', name: 'ขิง', cats: ['ณ','ญ','ฎ','ฏ','ฐ','ฑ','ฒ','ผ','ฝ','พ','ฟ','ภ','ร'] },
+    { id: 'somboon', name: 'พี่สมบูรณ์', cats: ['ช','ว','น','ล'] },
+    { id: 'pin', name: 'พี่ปิ่น', cats: ['ซ','ย','ศ','ษ','ห','อ'] },
+    { id: 'jack', name: 'เจ๊ก', cats: ['ณ','ม','CORP'] }
+  ];
+
+  // ฟังก์ชันจัดรูปแบบชื่อเพื่อเปรียบเทียบการตัดออก (ตัดช่องว่างทั้งหมดและเครื่องหมาย * ออก)
+  function normalizeForExclusion(str) {
+    return (str || '').toString().replace(/[\s\*]+/g, '').trim();
+  }
+
+  // รายชื่อหน่วยงานราชการ/สาธารณะ ที่ต้องตัดออกไม่นำมาตรวจและแสดง
+  const RAW_EXCLUDED_OWNERS = [
+    'กรม กรมทางหลวง',
+    'กรม ทางหลวง',
+    'กรม สรรพสามิต',
+    'กลุ่มเกษตรกรทำนา แม่สอด',
+    'กระทรวงการคลัง',
+    'กระทรวงการคลัง(กรมประชาสัมพันธ์)',
+    'กระทรวงการคลัง (ใช้ในราชการโรงพยาบาลแม่สอด) มาลาเรีย',
+    'กระทรวงการคลัง (ใช้เพื่อประโยชน์ในราชการกรมการบินพลเรือน)**',
+    'กระทรวงการคลัง (เพื่อประโยชน์แก่การชลประทาน)**',
+    'กระทรวงการคลัง (เพื่อประโยชน์ทางหลวง)**',
+    'เทศบาลนครแม่สอด',
+    'ทางสาธารณประโยชน์'
+  ];
+  const EXCLUDED_OWNER_SET = new Set(RAW_EXCLUDED_OWNERS.map(normalizeForExclusion));
+
+  // คำนำหน้าชื่อทั่วไป
+  const PREFIX_REGEX = /^(ว่าที่\s*ร\.ต\.|ว่าที่ร้อยตรี|จ\.ส\.อ\.|จ\.ส\.ท\.|จ\.ส\.ต\.|ส\.อ\.|ส\.ท\.|ส\.ต\.|ร\.ต\.อ\.|ร\.ต\.ท\.|ร\.ต\.ต\.|พ\.ต\.อ\.|พ\.ต\.ท\.|พ\.ต\.ต\.|ด\.ต\.|น\.ส\.|ด\.ช\.|ด\.ญ\.|นางสาว|นาย|นาง|คุณ|พระ|สามเณร|ดร\.|ผศ\.|รศ\.|ศ\.|ม\.ร\.ว\.|ม\.ล\.|พล\.ต\.อ\.|พล\.ต\.ท\.|พล\.ต\.ต\.|พล\.อ\.|พล\.ท\.|พล\.ต\.|พ\.อ\.|พ\.ท\.|พ\.ต\.|ร\.อ\.|ร\.ท\.|ร\.ต\.)\s*/i;
+
+  // ตัวแปรเก็บข้อมูลหลัก
+  let allRecords = [];
+  let categoryMap = {};
+  let currentStaffId = 'ALL_STAFF';
+  let currentCategory = 'ALL';
+  let filteredRecords = [];
+  let currentPage = 1;
+  let pageSize = 100;
+  let totalPages = 1;
+
+  // สร้างปุ่มเจ้าหน้าที่เริ่มต้น
+  function initStaffGrid() {
+    const grid = document.getElementById('staffGrid');
+    grid.innerHTML = STAFF_LIST.map(st => `
+      <button class="staff-btn ${st.id === 'ALL_STAFF' ? 'active' : ''}" id="staff_${st.id}" onclick="selectStaff('${st.id}')">
+        <span class="staff-name">${st.name}</span>
+        <span class="staff-total" id="staffTotal_${st.id}">(0 แปลง)</span>
+      </button>
+    `).join('');
+  }
+
+  // สร้างปุ่ม ก-ฮ เริ่มต้น
+  function initAlphaGrid() {
+    const grid = document.getElementById('alphaGrid');
+    grid.innerHTML = THAI_CONSONANTS.map(char => `
+      <button class="alpha-btn" id="btn_${char}" onclick="selectCategory('${char}')" disabled>
+        <span class="alpha-char">${char}</span>
+        <span class="alpha-count" id="count_${char}">0 แปลง</span>
+        <span class="alpha-owner" id="owner_${char}">0 ราย</span>
+      </button>
+    `).join('');
+  }
+
+  initStaffGrid();
+  initAlphaGrid();
+
+  // ถอดรหัสข้อความภาษาไทย รองรับทั้ง UTF-8 และ Windows-874 (TIS-620)
+  function decodeThaiBuffer(buffer) {
+    try {
+      const utf8Text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+      if (!utf8Text.includes('\uFFFD')) {
+        return utf8Text;
       }
-      return id;
+    } catch (e) {
+      // ไม่ใช่ UTF-8 แท้ -> ใช้ windows-874 (TIS-620)
     }
+    return new TextDecoder('windows-874').decode(buffer);
+  }
 
-    const DEVICE_ID = getDeviceId();
+  // แปลงข้อมูลจากไฟล์ (.xlsx, .xls, .csv, .json) เป็น rows แบบ Array of Arrays
+  function parseFileToRows(fileName, buffer) {
+    const lower = (fileName || '').toLowerCase();
 
-    let state = {
-      fileName: "-",
-      rows: [],
-      updatedAt: null,
-      updatedBy: DEVICE_ID,
-      rev: 0
-    };
-
-    let pendingRemoteState = null;
-
-    document.getElementById("version-badge").textContent = APP_VERSION;
-    document.getElementById("page-title").textContent = `LTAX Data App — ${APP_VERSION}`;
-
-    function setStatus(msg) {
-      document.getElementById("sync-status").textContent = `${msg} • เครื่อง: ${DEVICE_ID}`;
-    }
-
-    function saveLocalState(nextState) {
-      state = nextState;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderUI();
-    }
-
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.rows)) {
-            state = parsed;
-          }
-        }
-      } catch (err) {
-        console.error("โหลดข้อมูลจากเครื่องไม่สำเร็จ:", err);
+    if (lower.endsWith('.json')) {
+      const jsonText = decodeThaiBuffer(buffer);
+      const parsed = JSON.parse(jsonText);
+      const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.data) ? parsed.data : []);
+      if (list.length === 0) return [];
+      const keys = Object.keys(list[0]);
+      const rows = [keys];
+      for (let i = 0; i < list.length; i++) {
+        rows.push(keys.map(k => list[i][k] ?? ''));
       }
-      renderUI();
+      return rows;
     }
 
-    function parseCSV(text) {
-      const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
-      if (lines.length === 0) return [];
-      const splitRow = (row) => {
-        const result = [];
-        let cur = "";
-        let inQuotes = false;
-        for (let i = 0; i < row.length; i++) {
-          const ch = row[i];
-          if (ch === '"') {
-            if (inQuotes && row[i + 1] === '"') {
-              cur += '"';
-              i++;
-            } else {
-              inQuotes = !inQuotes;
-            }
-          } else if (ch === "," && !inQuotes) {
-            result.push(cur);
-            cur = "";
-          } else {
-            cur += ch;
-          }
+    if (lower.endsWith('.xlsx') || lower.endsWith('.xls')) {
+      const workbook = XLSX.read(new Uint8Array(buffer), { type: 'array', raw: false });
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      return XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '', raw: false });
+    }
+
+    // กรณีไฟล์ .csv
+    const csvText = decodeThaiBuffer(buffer);
+    const workbook = XLSX.read(csvText, { type: 'string', raw: false });
+    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+    return XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '', raw: false });
+  }
+
+  // ดึงพยัญชนะตัวแรก (ตัดสระนำหน้าออก เช่น เอ -> อ, ไพบูลย์ -> พ)
+  function extractFirstConsonant(rawFirstName, rawFullName) {
+    let target = (rawFirstName || '').toString().trim();
+
+    if (!target && rawFullName) {
+      target = rawFullName.toString().trim().replace(PREFIX_REGEX, '').trim();
+      target = target.replace(PREFIX_REGEX, '').trim();
+    }
+
+    if (!target) return 'ไม่ระบุ';
+
+    for (let i = 0; i < target.length; i++) {
+      const ch = target[i];
+      if (CONSONANT_SET.has(ch)) {
+        return ch;
+      }
+    }
+    return 'อื่นๆ';
+  }
+
+  // จัดการอัปโหลดไฟล์
+  document.getElementById('fileInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    document.getElementById('fileNameDisplay').textContent = `ไฟล์: ${file.name}`;
+    showLoading(true, 'กำลังอ่านไฟล์และแยกหมวดหมู่ข้อมูล...');
+
+    setTimeout(() => {
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const rows = parseFileToRows(file.name, evt.target.result);
+          processRows(rows);
+        } catch (err) {
+          alert('เกิดข้อผิดพลาดในการอ่านไฟล์: ' + err.message);
+          showLoading(false);
         }
-        result.push(cur);
-        return result;
       };
-      const headers = splitRow(lines[0]).map(h => h.trim());
-      return lines.slice(1).map(line => {
-        const cols = splitRow(line);
-        const obj = {};
-        headers.forEach((h, idx) => {
-          obj[h || `col_${idx + 1}`] = cols[idx] ?? "";
+      reader.readAsArrayBuffer(file);
+    }, 50);
+  });
+
+  function processRows(rows) {
+    if (!rows || rows.length < 2) {
+      alert('ไม่พบข้อมูลในไฟล์');
+      showLoading(false);
+      return;
+    }
+
+    const headers = rows[0].map(h => (h ?? '').toString().trim().toLowerCase());
+    const idxParcel = headers.indexOf('parcel_code');
+    const idxDn = headers.indexOf('dn');
+    const idxOwnerType = headers.indexOf('owner_type');
+    const idxFirstName = headers.indexOf('first_name');
+
+    let idxOwnerName = headers.indexOf('ชื่อเจ้าของ');
+    if (idxOwnerName === -1) idxOwnerName = headers.indexOf('ชื่อเข้าของ');
+    if (idxOwnerName === -1) {
+      idxOwnerName = headers.findIndex(h => h.includes('ชื่อ') && !h.includes('first') && !h.includes('last') && !h.includes('title'));
+    }
+
+    if (idxParcel === -1 || idxDn === -1 || idxOwnerType === -1 || idxOwnerName === -1) {
+      alert('ไม่พบคอลัมน์ที่จำเป็นครบถ้วน (ต้องมี parcel_code, dn, owner_type, และ ชื่อเจ้าของ)');
+      showLoading(false);
+      return;
+    }
+
+    allRecords = [];
+    categoryMap = {
+      CORP: { records: [], owners: new Set() }
+    };
+    THAI_CONSONANTS.forEach(c => {
+      categoryMap[c] = { records: [], owners: new Set() };
+    });
+
+    const seenParcels = new Set();
+    const personOwnersAll = new Set();
+    const corpOwnersAll = new Set();
+    let personParcelCount = 0;
+    let corpParcelCount = 0;
+
+    for (let i = 1; i < rows.length; i++) {
+      const row = rows[i];
+      if (!row || row.length === 0) continue;
+
+      const parcelCode = (row[idxParcel] ?? '').toString().trim();
+      const dn = (row[idxDn] ?? '').toString().trim();
+      const ownerName = (row[idxOwnerName] ?? '').toString().trim();
+      const ownerTypeRaw = (row[idxOwnerType] ?? '').toString().trim();
+      const firstName = idxFirstName !== -1 ? (row[idxFirstName] ?? '').toString().trim() : '';
+
+      if (!parcelCode && !dn && !ownerName) continue;
+
+      const normalizedOwner = normalizeForExclusion(ownerName);
+      if (EXCLUDED_OWNER_SET.has(normalizedOwner)) {
+        continue;
+      }
+
+      const parcelKey = `${dn}||${parcelCode}`;
+      if (seenParcels.has(parcelKey)) {
+        continue;
+      }
+      seenParcels.add(parcelKey);
+
+      const ownerTypeNum = parseInt(ownerTypeRaw, 10);
+      const isPerson = ownerTypeNum === 1;
+      let category = '';
+
+      if (isPerson) {
+        category = extractFirstConsonant(firstName, ownerName);
+        if (!categoryMap[category]) {
+          categoryMap[category] = { records: [], owners: new Set() };
+        }
+        categoryMap[category].records.push({
+          category,
+          ownerName,
+          parcelCode,
+          dn,
+          isPerson: true
         });
-        return obj;
-      });
-    }
-
-    async function handleFileImport(file) {
-      if (!file) return;
-      setStatus("กำลังอ่านไฟล์...");
-      const text = await file.text();
-      let rows = [];
-
-      if (file.name.toLowerCase().endsWith(".json")) {
-        const json = JSON.parse(text);
-        if (Array.isArray(json)) {
-          rows = json;
-        } else if (json && Array.isArray(json.rows)) {
-          rows = json.rows;
-        } else if (json && Array.isArray(json.data)) {
-          rows = json.data;
-        } else {
-          throw new Error("รูปแบบ JSON ต้องเป็น Array ของรายการข้อมูล");
+        if (ownerName) {
+          categoryMap[category].owners.add(ownerName);
+          personOwnersAll.add(ownerName);
         }
-      } else if (file.name.toLowerCase().endsWith(".csv")) {
-        rows = parseCSV(text);
+        personParcelCount++;
       } else {
-        throw new Error("รองรับเฉพาะไฟล์ .json หรือ .csv");
-      }
-
-      const nextState = {
-        fileName: file.name,
-        rows,
-        updatedAt: new Date().toISOString(),
-        updatedBy: DEVICE_ID,
-        rev: (Number(state.rev) || 0) + 1
-      };
-
-      saveLocalState(nextState);
-      setStatus("บันทึกในเครื่องแล้ว กำลังส่งขึ้นส่วนกลาง...");
-
-      if (CLOUD_CONFIG.enabled) {
-        await pushToCloud(nextState);
-        setStatus("ซิงก์ข้อมูลใหม่ขึ้นส่วนกลางเรียบร้อย");
-      } else {
-        setStatus("จำข้อมูลในเครื่องแล้ว (เปิด Cloud เพื่อซิงก์ข้ามเครื่อง)");
-      }
-    }
-
-    function cloudHeaders() {
-      return {
-        "apikey": CLOUD_CONFIG.anonKey,
-        "Authorization": `Bearer ${CLOUD_CONFIG.anonKey}`,
-        "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates"
-      };
-    }
-
-    async function pushToCloud(targetState) {
-      const endpoint = `${CLOUD_CONFIG.url}/rest/v1/app_database`;
-      const body = [{
-        id: CLOUD_CONFIG.docId,
-        updated_at: targetState.updatedAt,
-        updated_by: targetState.updatedBy,
-        payload: targetState
-      }];
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: cloudHeaders(),
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) {
-        throw new Error(`อัปโหลดขึ้นส่วนกลางไม่สำเร็จ (${res.status})`);
-      }
-    }
-
-    async function pullFromCloud({ silent = false } = {}) {
-      if (!CLOUD_CONFIG.enabled) {
-        if (!silent) setStatus("ยังไม่ได้เปิดใช้งาน Cloud Config");
-        return;
-      }
-      if (!silent) setStatus("กำลังตรวจสอบข้อมูลล่าสุดจากส่วนกลาง...");
-
-      const endpoint = `${CLOUD_CONFIG.url}/rest/v1/app_database?id=eq.${encodeURIComponent(CLOUD_CONFIG.docId)}&select=payload,updated_at,updated_by`;
-      const res = await fetch(endpoint, {
-        method: "GET",
-        headers: {
-          "apikey": CLOUD_CONFIG.anonKey,
-          "Authorization": `Bearer ${CLOUD_CONFIG.anonKey}`
+        category = 'CORP';
+        categoryMap.CORP.records.push({
+          category: 'นิติบุคคล / อื่นๆ',
+          ownerName,
+          parcelCode,
+          dn,
+          isPerson: false
+        });
+        if (ownerName) {
+          categoryMap.CORP.owners.add(ownerName);
+          corpOwnersAll.add(ownerName);
         }
+        corpParcelCount++;
+      }
+
+      allRecords.push({
+        category: isPerson ? category : 'นิติบุคคล / อื่นๆ',
+        catKey: isPerson ? category : 'CORP',
+        ownerName,
+        parcelCode,
+        dn,
+        isPerson
       });
-      if (!res.ok) {
-        throw new Error(`ดึงข้อมูลจากส่วนกลางไม่สำเร็จ (${res.status})`);
-      }
-
-      const rows = await res.json();
-      if (!Array.isArray(rows) || rows.length === 0 || !rows[0].payload) {
-        if (!silent) setStatus("ยังไม่มีข้อมูลบนส่วนกลาง");
-        return;
-      }
-
-      const remotePayload = rows[0].payload;
-      const localRev = Number(state.rev) || 0;
-      const remoteRev = Number(remotePayload.rev) || 0;
-
-      if (remoteRev > localRev) {
-        pendingRemoteState = remotePayload;
-        const banner = document.getElementById("remote-update-banner");
-        document.getElementById("remote-update-detail").textContent =
-          ` ไฟล์: ${remotePayload.fileName} (${remotePayload.rows.length} รายการ) โดย ${remotePayload.updatedBy}`;
-        banner.style.display = "flex";
-        setStatus(`มีข้อมูลใหม่ Rev #${remoteRev} รออัปเดต`);
-      } else if (!silent) {
-        setStatus(`ข้อมูลเป็นปัจจุบันแล้ว (Rev #${localRev})`);
-      }
     }
 
-    function renderUI() {
-      document.getElementById("meta-filename").textContent = state.fileName || "-";
-      document.getElementById("meta-count").textContent = (state.rows || []).length.toLocaleString("th-TH");
-      document.getElementById("meta-updated").textContent = state.updatedAt
-        ? new Date(state.updatedAt).toLocaleString("th-TH")
-        : "-";
-      document.getElementById("meta-rev").textContent = state.rev ? `#${state.rev}` : "-";
+    const collator = new Intl.Collator('th');
+    allRecords.sort((a, b) => collator.compare(a.ownerName, b.ownerName));
+    Object.keys(categoryMap).forEach(key => {
+      categoryMap[key].records.sort((a, b) => collator.compare(a.ownerName, b.ownerName));
+    });
 
-      const wrap = document.getElementById("data-preview");
-      const rows = state.rows || [];
-      if (rows.length === 0) {
-        wrap.innerHTML = `<div class="empty">ยังไม่มีข้อมูลฐานข้อมูล กด "นำเข้าไฟล์ฐานข้อมูล" เพื่อเริ่มต้น</div>`;
-        return;
+    document.getElementById('statTotalParcels').textContent = allRecords.length.toLocaleString();
+    document.getElementById('statRawRows').textContent = `จากทั้งหมด ${(rows.length - 1).toLocaleString()} แถวในไฟล์`;
+    document.getElementById('statPersonParcels').textContent = `${personParcelCount.toLocaleString()} แปลง`;
+    document.getElementById('statPersonOwners').textContent = `${personOwnersAll.size.toLocaleString()} รายชื่อ (ไม่ซ้ำ)`;
+    document.getElementById('statCorpParcels').textContent = `${corpParcelCount.toLocaleString()} แปลง`;
+    document.getElementById('statCorpOwners').textContent = `${corpOwnersAll.size.toLocaleString()} รายชื่อ (ไม่ซ้ำ)`;
+
+    STAFF_LIST.forEach(st => {
+      const totalEl = document.getElementById(`staffTotal_${st.id}`);
+      if (!totalEl) return;
+      if (!st.cats) {
+        totalEl.textContent = `(${allRecords.length.toLocaleString()} แปลง)`;
+      } else {
+        const sumParcels = getStaffRecords(st.id).length;
+        totalEl.textContent = `(${sumParcels.toLocaleString()} แปลง)`;
       }
+    });
 
-      const previewRows = rows.slice(0, 100);
-      const headers = Array.from(
-        previewRows.reduce((set, item) => {
-          if (item && typeof item === "object") {
-            Object.keys(item).forEach(k => set.add(k));
-          }
-          return set;
-        }, new Set())
+    document.getElementById('btnExportAllParcels').disabled = allRecords.length === 0;
+    document.getElementById('btnExportUniqueOwners').disabled = allRecords.length === 0;
+    currentStaffId = 'ALL_STAFF';
+    currentCategory = 'ALL';
+    updateStaffUI();
+    selectCategory('ALL');
+    showLoading(false);
+  }
+
+  function getStaffRecords(staffId) {
+    const staff = STAFF_LIST.find(s => s.id === staffId);
+    if (!staff || !staff.cats) return allRecords;
+
+    const allowedSet = new Set(staff.cats);
+    const uniqueByParcel = new Map();
+    for (let i = 0; i < allRecords.length; i++) {
+      const rec = allRecords[i];
+      if (allowedSet.has(rec.catKey)) {
+        const key = `${rec.dn}||${rec.parcelCode}`;
+        if (!uniqueByParcel.has(key)) {
+          uniqueByParcel.set(key, rec);
+        }
+      }
+    }
+    return Array.from(uniqueByParcel.values());
+  }
+
+  function getCategoryDisplayLabel() {
+    if (currentCategory === 'ALL') {
+      if (currentStaffId === 'ALL_STAFF') return 'ทั้งหมด';
+      const staff = STAFF_LIST.find(s => s.id === currentStaffId);
+      return staff ? `หมวดของ ${staff.name}` : 'ทั้งหมด';
+    }
+    if (currentCategory === 'CORP') return 'นิติบุคคล / อื่นๆ';
+    return currentCategory;
+  }
+
+  function updateExportButtonLabels() {
+    const label = getCategoryDisplayLabel();
+    document.getElementById('btnExportAllParcels').textContent = '📥 ส่งออกหมวดนี้ทุกแปลง';
+    document.getElementById('btnExportUniqueOwners').textContent = `👤 ส่งออกรายชื่อหมวด ${label}`;
+  }
+
+  function selectStaff(staffId) {
+    currentStaffId = staffId;
+    currentCategory = 'ALL';
+    updateStaffUI();
+    selectCategory('ALL');
+  }
+
+  function updateStaffUI() {
+    const staff = STAFF_LIST.find(s => s.id === currentStaffId) || STAFF_LIST[0];
+    const allowedSet = staff.cats ? new Set(staff.cats) : null;
+
+    STAFF_LIST.forEach(st => {
+      const btn = document.getElementById(`staff_${st.id}`);
+      if (btn) btn.classList.toggle('active', st.id === currentStaffId);
+    });
+
+    const hintEl = document.getElementById('staffFilterHint');
+    const allTitleEl = document.getElementById('btnAllTitle');
+    const allSubEl = document.getElementById('btnAllSub');
+    const alphaLabelEl = document.getElementById('alphaSectionLabel');
+
+    if (!allowedSet) {
+      hintEl.textContent = 'แสดงทุกหมวด';
+      allTitleEl.textContent = '📋 แสดงทั้งหมดทุกหมวด';
+      allSubEl.textContent = 'รวมหมวดพยัญชนะ ก - ฮ และนิติบุคคล / อื่นๆ';
+      alphaLabelEl.textContent = 'หมวดพยัญชนะ ก - ฮ';
+      document.getElementById('countAll').textContent = `${allRecords.length.toLocaleString()} แปลง`;
+    } else {
+      const staffRecs = getStaffRecords(currentStaffId);
+      hintEl.textContent = `เจ้าหน้าที่: ${staff.name} (${staff.cats.map(c => c === 'CORP' ? 'นิติบุคคล / อื่นๆ' : c).join(', ')})`;
+      allTitleEl.textContent = `📋 รวมทุกหมวดของ ${staff.name}`;
+      allSubEl.textContent = `ทุกหมวดที่ ${staff.name} รับผิดชอบ`;
+      alphaLabelEl.textContent = `หมวดพยัญชนะของ ${staff.name}`;
+      document.getElementById('countAll').textContent = `${staffRecs.length.toLocaleString()} แปลง`;
+    }
+
+    const corpBtn = document.getElementById('btnCorp');
+    const corpAllowed = !allowedSet || allowedSet.has('CORP');
+    corpBtn.style.display = corpAllowed ? 'flex' : 'none';
+    const corpData = categoryMap.CORP || { records: [], owners: new Set() };
+    document.getElementById('countCorp').textContent = `${corpData.records.length.toLocaleString()} แปลง`;
+    document.getElementById('ownerCorpText').textContent = `${corpData.owners.size.toLocaleString()} รายชื่อ (ไม่ซ้ำ)`;
+    corpBtn.disabled = corpData.records.length === 0;
+
+    THAI_CONSONANTS.forEach(char => {
+      const btn = document.getElementById(`btn_${char}`);
+      if (!btn) return;
+      const isVisible = !allowedSet || allowedSet.has(char);
+      btn.style.display = isVisible ? 'flex' : 'none';
+
+      const data = categoryMap[char] || { records: [], owners: new Set() };
+      const pCount = data.records.length;
+      const oCount = data.owners.size;
+      document.getElementById(`count_${char}`).textContent = `${pCount.toLocaleString()} แปลง`;
+      document.getElementById(`owner_${char}`).textContent = `${oCount.toLocaleString()} ราย`;
+      btn.disabled = pCount === 0;
+    });
+  }
+
+  function selectCategory(cat) {
+    currentCategory = cat;
+
+    document.getElementById('btnAll').classList.toggle('active', cat === 'ALL');
+    document.getElementById('btnCorp').classList.toggle('active', cat === 'CORP');
+    THAI_CONSONANTS.forEach(c => {
+      const btn = document.getElementById(`btn_${c}`);
+      if (btn) btn.classList.toggle('active', cat === c);
+    });
+
+    const staff = STAFF_LIST.find(s => s.id === currentStaffId) || STAFF_LIST[0];
+    const titleEl = document.getElementById('tableTitle');
+    const summaryEl = document.getElementById('filteredSummary');
+
+    if (cat === 'ALL') {
+      if (currentStaffId === 'ALL_STAFF') {
+        const uniqueAllOwners = new Set(allRecords.map(r => r.ownerName).filter(Boolean)).size;
+        titleEl.textContent = '📄 รายการข้อมูลแปลงที่ดิน (ทั้งหมดทุกหมวด)';
+        summaryEl.textContent = `${uniqueAllOwners.toLocaleString()} รายชื่อ | ${allRecords.length.toLocaleString()} แปลง`;
+      } else {
+        const staffRecs = getStaffRecords(currentStaffId);
+        const uniqueStaffOwners = new Set(staffRecs.map(r => r.ownerName).filter(Boolean)).size;
+        titleEl.textContent = `📄 รายการข้อมูลแปลงที่ดิน — เจ้าหน้าที่: ${staff.name} (รวมทุกหมวดที่รับผิดชอบ)`;
+        summaryEl.textContent = `${uniqueStaffOwners.toLocaleString()} รายชื่อ | ${staffRecs.length.toLocaleString()} แปลง`;
+      }
+    } else if (cat === 'CORP') {
+      const data = categoryMap.CORP || { records: [], owners: new Set() };
+      titleEl.textContent = `🏢 รายการหมวด: นิติบุคคล / อื่นๆ${currentStaffId !== 'ALL_STAFF' ? ` (${staff.name})` : ''}`;
+      summaryEl.textContent = `${data.owners.size.toLocaleString()} รายชื่อ | ${data.records.length.toLocaleString()} แปลง`;
+    } else {
+      const data = categoryMap[cat] || { records: [], owners: new Set() };
+      titleEl.textContent = `🔤 รายการหมวดพยัญชนะ "${cat}"${currentStaffId !== 'ALL_STAFF' ? ` (${staff.name})` : ''}`;
+      summaryEl.textContent = `${data.owners.size.toLocaleString()} รายชื่อ | ${data.records.length.toLocaleString()} แปลง`;
+    }
+
+    updateExportButtonLabels();
+    document.getElementById('searchInput').value = '';
+    applyFilterAndRender();
+  }
+
+  function handleSearch() {
+    applyFilterAndRender();
+  }
+
+  function handlePageSizeChange() {
+    const sel = document.getElementById('pageSizeSelect');
+    pageSize = parseInt(sel.value, 10) || 100;
+    totalPages = Math.max(1, Math.ceil(filteredRecords.length / pageSize));
+    currentPage = 1;
+    renderTable();
+  }
+
+  function applyFilterAndRender() {
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    let source = [];
+
+    if (currentCategory === 'ALL') {
+      source = currentStaffId === 'ALL_STAFF' ? allRecords : getStaffRecords(currentStaffId);
+    } else {
+      source = categoryMap[currentCategory]?.records || [];
+    }
+
+    if (!query) {
+      filteredRecords = source;
+    } else {
+      filteredRecords = source.filter(item =>
+        item.ownerName.toLowerCase().includes(query) ||
+        item.parcelCode.toLowerCase().includes(query) ||
+        item.dn.toLowerCase().includes(query)
       );
-
-      const thead = `<thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>`;
-      const tbody = `<tbody>${previewRows.map(r =>
-        `<tr>${headers.map(h => `<td>${escapeHtml(r[h] ?? "")}</td>`).join("")}</tr>`
-      ).join("")}</tbody>`;
-
-      wrap.innerHTML = `<table>${thead}${tbody}</table>`;
     }
 
-    function escapeHtml(val) {
-      return String(val)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    totalPages = Math.max(1, Math.ceil(filteredRecords.length / pageSize));
+    currentPage = 1;
+    renderTable();
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('tableBody');
+    const paginationBar = document.getElementById('paginationBar');
+
+    if (filteredRecords.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-state">ไม่พบข้อมูลในหมวดหมู่หรือคำค้นหานี้</td></tr>`;
+      paginationBar.style.display = 'none';
+      return;
     }
 
-    document.getElementById("file-input").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      e.target.value = "";
-      if (!file) return;
-      try {
-        await handleFileImport(file);
-      } catch (err) {
-        alert(err.message || "เกิดข้อผิดพลาดในการนำเข้าไฟล์");
-        setStatus("นำเข้าไฟล์ไม่สำเร็จ");
-      }
-    });
+    const startIdx = (currentPage - 1) * pageSize;
+    const endIdx = Math.min(startIdx + pageSize, filteredRecords.length);
+    const slice = filteredRecords.slice(startIdx, endIdx);
 
-    document.getElementById("btn-sync-now").addEventListener("click", async () => {
-      try {
-        await pullFromCloud({ silent: false });
-      } catch (err) {
-        setStatus(err.message);
-      }
-    });
+    let html = '';
+    for (let i = 0; i < slice.length; i++) {
+      const item = slice[i];
+      const badgeClass = item.isPerson ? 'badge-person' : 'badge-corp';
 
-    document.getElementById("btn-apply-remote").addEventListener("click", () => {
-      if (!pendingRemoteState) return;
-      saveLocalState(pendingRemoteState);
-      pendingRemoteState = null;
-      document.getElementById("remote-update-banner").style.display = "none";
-      setStatus(`อัปเดตข้อมูลเป็น Rev #${state.rev} เรียบร้อย`);
-    });
-
-    document.getElementById("btn-export-json").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state.rows || [], null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `backup-${APP_VERSION}-rev${state.rev || 0}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("btn-clear-local").addEventListener("click", () => {
-      if (!confirm("ต้องการล้างข้อมูลที่จำไว้ในเครื่องนี้ใช่หรือไม่?")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = { fileName: "-", rows: [], updatedAt: null, updatedBy: DEVICE_ID, rev: 0 };
-      renderUI();
-      setStatus("ล้างข้อมูลในเครื่องแล้ว");
-    });
-
-    loadLocalState();
-    if (CLOUD_CONFIG.enabled) {
-      pullFromCloud({ silent: true }).catch(() => {});
-      setInterval(() => {
-        pullFromCloud({ silent: true }).catch(() => {});
-      }, CLOUD_CONFIG.pollIntervalMs);
+      html += `
+        <tr>
+          <td>${(startIdx + i + 1).toLocaleString()}</td>
+          <td><span class="badge ${badgeClass}">${item.category}</span></td>
+          <td style="font-weight: 500;">${escapeHtml(item.ownerName)}</td>
+          <td style="font-family: monospace; font-size: 0.95rem;">${escapeHtml(item.parcelCode)}</td>
+          <td style="font-family: monospace; font-size: 0.95rem;">${escapeHtml(item.dn)}</td>
+        </tr>
+      `;
     }
-  </script>
+
+    tbody.innerHTML = html;
+
+    paginationBar.style.display = 'flex';
+    document.getElementById('pageInfo').textContent =
+      `แสดงรายการที่ ${(startIdx + 1).toLocaleString()} - ${endIdx.toLocaleString()} จากทั้งหมด ${filteredRecords.length.toLocaleString()} แปลง (หน้า ${currentPage.toLocaleString()} / ${totalPages.toLocaleString()})`;
+
+    document.getElementById('btnFirst').disabled = currentPage === 1;
+    document.getElementById('btnPrev').disabled = currentPage === 1;
+    document.getElementById('btnNext').disabled = currentPage === totalPages;
+    document.getElementById('btnLast').disabled = currentPage === totalPages;
+  }
+
+  function goToPage(page) {
+    if (page < 1 || page > totalPages) return;
+    currentPage = page;
+    renderTable();
+  }
+
+  // ส่งออกทุกแปลงและทุกรายชื่อในหมวดที่เลือก
+  function exportAllParcelsInCategory() {
+    if (filteredRecords.length === 0) return;
+
+    const exportData = filteredRecords.map((item, index) => ({
+      'ลำดับ': index + 1,
+      'หมวด': item.category,
+      'ชื่อเจ้าของ': item.ownerName,
+      'parcel_code': item.parcelCode,
+      'dn': item.dn
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    const staff = STAFF_LIST.find(s => s.id === currentStaffId);
+    const staffPrefix = currentStaffId !== 'ALL_STAFF' && staff ? `${staff.name}_` : '';
+    const catLabel = currentCategory === 'ALL' ? 'รวมทุกหมวด' : (currentCategory === 'CORP' ? 'นิติบุคคล_อื่นๆ' : `หมวด_${currentCategory}`);
+    const sheetName = `ทุกแปลง_${staffPrefix}${catLabel}`.slice(0, 31);
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    XLSX.writeFile(wb, `ListSplit_ทุกแปลง_${staffPrefix}${catLabel}.xlsx`);
+  }
+
+  // ส่งออกเฉพาะรายชื่อที่ไม่ซ้ำกันในหมวดที่เลือก
+  function exportUniqueOwnersInCategory() {
+    if (filteredRecords.length === 0) return;
+
+    const seenNames = new Set();
+    const uniqueRows = [];
+
+    for (let i = 0; i < filteredRecords.length; i++) {
+      const item = filteredRecords[i];
+      const name = (item.ownerName || '').trim();
+      if (!name || seenNames.has(name)) continue;
+      seenNames.add(name);
+      uniqueRows.push({
+        'ลำดับ': uniqueRows.length + 1,
+        'หมวด': item.category,
+        'ชื่อเจ้าของ': name
+      });
+    }
+
+    if (uniqueRows.length === 0) return;
+
+    const ws = XLSX.utils.json_to_sheet(uniqueRows);
+    const wb = XLSX.utils.book_new();
+    const staff = STAFF_LIST.find(s => s.id === currentStaffId);
+    const staffPrefix = currentStaffId !== 'ALL_STAFF' && staff ? `${staff.name}_` : '';
+    const catLabel = currentCategory === 'ALL' ? 'รวมทุกหมวด' : (currentCategory === 'CORP' ? 'นิติบุคคล_อื่นๆ' : `หมวด_${currentCategory}`);
+    const sheetName = `รายชื่อ_${staffPrefix}${catLabel}`.slice(0, 31);
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    XLSX.writeFile(wb, `ListSplit_รายชื่อ_${staffPrefix}${catLabel}.xlsx`);
+  }
+
+  function showLoading(show, text) {
+    const el = document.getElementById('loadingOverlay');
+    if (text) document.getElementById('loadingText').textContent = text;
+    el.style.display = show ? 'flex' : 'none';
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
+  }
+</script>
+
 </body>
 </html>
