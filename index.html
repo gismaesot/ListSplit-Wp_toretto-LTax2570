@@ -42,6 +42,190 @@
     font-family: 'Prompt', sans-serif;
   }
 
+  /* Login Overlay */
+  .login-overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    z-index: 10000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .login-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 16px;
+    padding: 28px 26px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+  }
+
+  .login-card h2 {
+    font-family: 'Prompt', sans-serif;
+    font-size: 1.3rem;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+
+  .login-card p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-group label {
+    display: block;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #334155;
+    margin-bottom: 6px;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.98rem;
+    outline: none;
+  }
+
+  .form-group input:focus {
+    border-color: var(--primary-light);
+  }
+
+  .login-error {
+    color: #dc2626;
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    min-height: 20px;
+  }
+
+  .btn-login {
+    width: 100%;
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-login:hover {
+    background: #1d4ed8;
+  }
+
+  /* Modal ตั้งค่า User / รหัสผ่าน */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    z-index: 10001;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 440px;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+  }
+
+  .modal-card h3 {
+    font-size: 1.15rem;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+
+  .modal-card p {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .user-list-box {
+    max-height: 170px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    background: #f8fafc;
+    margin-bottom: 14px;
+    font-size: 0.88rem;
+  }
+
+  .user-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px dashed #e2e8f0;
+  }
+
+  .user-list-item:last-child {
+    border-bottom: none;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .btn-secondary {
+    background: #e2e8f0;
+    color: #1e293b;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+
+  .btn-secondary:hover {
+    background: #cbd5e1;
+  }
+
+  .btn-danger-sm {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: none;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.76rem;
+    cursor: pointer;
+  }
+
+  .btn-danger-sm:hover {
+    background: #fecaca;
+  }
+
+  .app-shell.locked {
+    display: none;
+  }
+
   /* Header */
   .header {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
@@ -75,6 +259,55 @@
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
+  }
+
+  .user-pill {
+    font-size: 0.84rem;
+    background: rgba(255, 255, 255, 0.14);
+    padding: 6px 12px;
+    border-radius: 999px;
+    color: #e2e8f0;
+  }
+
+  .btn-account {
+    display: none;
+    background: rgba(255, 255, 255, 0.16);
+    color: white;
+    font-family: 'Prompt', sans-serif;
+    font-weight: 500;
+    padding: 8px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 0.84rem;
+    transition: background 0.15s;
+  }
+
+  .btn-account.visible {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-account:hover {
+    background: rgba(255, 255, 255, 0.26);
+  }
+
+  .btn-logout {
+    background: rgba(239, 68, 68, 0.88);
+    color: white;
+    font-family: 'Prompt', sans-serif;
+    font-weight: 500;
+    padding: 8px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: none;
+    font-size: 0.84rem;
+    transition: background 0.15s;
+  }
+
+  .btn-logout:hover {
+    background: #dc2626;
   }
 
   .btn-upload {
@@ -595,150 +828,231 @@
 </head>
 <body>
 
-<div class="loading-overlay" id="loadingOverlay">
-  <div class="spinner"></div>
-  <div id="loadingText" style="font-size: 1.1rem;">กำลังอ่านและประมวลผลข้อมูล...</div>
+<!-- หน้าเข้าสู่ระบบ -->
+<div class="login-overlay" id="loginOverlay">
+  <form class="login-card" id="loginForm" onsubmit="handleLogin(event)">
+    <h2>🔐 เข้าสู่ระบบ ListSplit</h2>
+    <p>กรุณากรอก User และรหัสผ่านเพื่อเข้าใช้งานข้อมูลแปลงที่ดิน</p>
+    <div class="form-group">
+      <label for="loginUser">User</label>
+      <input type="text" id="loginUser" autocomplete="username" placeholder="กรอก User" required>
+    </div>
+    <div class="form-group">
+      <label for="loginPass">รหัสผ่าน</label>
+      <input type="password" id="loginPass" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required>
+    </div>
+    <div class="login-error" id="loginError"></div>
+    <button type="submit" class="btn-login">เข้าสู่ระบบ</button>
+  </form>
 </div>
 
-<header class="header">
-  <div class="header-title">
-    <h1>📊 ListSplit — ระบบตรวจสอบและจัดหมวดหมู่ข้อมูลแปลงที่ดิน</h1>
-    <p id="headerSubtitle">แยกหมวดพยัญชนะ ก - ฮ (ตัดสระนำ) และหมวดนิติบุคคล / อื่นๆ พร้อมแบ่งตามเจ้าหน้าที่ผู้รับผิดชอบ</p>
-  </div>
-  <div class="upload-area">
-    <span id="fileNameDisplay" style="font-size: 0.88rem; color: #93c5fd;">ยังไม่ได้เลือกไฟล์</span>
-    <button class="btn-cloud" id="btnLoadCloud" onclick="loadFromSupabase(false)">☁️ โหลดจาก Cloud</button>
-    <button class="btn-cloud save" id="btnSaveCloud" onclick="saveToSupabase(false)" disabled>💾 บันทึกลง Cloud</button>
-    <label for="fileInput" class="btn-upload">
-      📂 นำเข้าไฟล์ (.xlsx, .xls, .csv, .json)
-    </label>
-    <input type="file" id="fileInput" accept=".xlsx, .xls, .csv, .json">
-  </div>
-</header>
+<!-- โมดอลตั้งค่า User / รหัสผ่าน (เฉพาะ admin เท่านั้น) -->
+<div class="modal-backdrop" id="accountModal">
+  <div class="modal-card">
+    <h3>🔑 ตั้งค่า User / รหัสผ่าน (เฉพาะ admin)</h3>
+    <p>เพิ่มบัญชีใหม่หรือแก้ไขรหัสผ่านของบัญชีที่มีอยู่ (บันทึกในเครื่องนี้)</p>
 
-<div class="container">
-  <!-- สรุปภาพรวม -->
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-label">จำนวนแปลงที่ดินทั้งหมด (เลขที่เอกสาร + parcel_code)</div>
-      <div class="stat-value" id="statTotalParcels">0</div>
-      <div class="stat-sub" id="statRawRows">จากทั้งหมด 0 แถวในไฟล์ | ตัดออก 0 แปลง</div>
-    </div>
-    <div class="stat-card green">
-      <div class="stat-label">หมวดพยัญชนะ ก - ฮ</div>
-      <div class="stat-value" id="statPersonParcels">0</div>
-      <div class="stat-sub" id="statPersonOwners">0 รายชื่อ (ไม่ซ้ำ)</div>
-    </div>
-    <div class="stat-card teal">
-      <div class="stat-label">นิติบุคคล / อื่นๆ</div>
-      <div class="stat-value" id="statCorpParcels">0</div>
-      <div class="stat-sub" id="statCorpOwners">0 รายชื่อ (ไม่ซ้ำ)</div>
-    </div>
+    <div class="user-list-box" id="userListBox"></div>
+
+    <form id="userSettingForm" onsubmit="saveUserCredential(event)">
+      <div class="form-group">
+        <label for="cfgUsername">User</label>
+        <input type="text" id="cfgUsername" placeholder="เช่น admin หรือชื่อผู้ใช้ใหม่" required>
+      </div>
+      <div class="form-group">
+        <label for="cfgPassword">รหัสผ่าน</label>
+        <input type="text" id="cfgPassword" placeholder="กรอกรหัสผ่าน" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeAccountModal()">ปิด</button>
+        <button type="submit" class="btn-cloud save">บันทึก User / รหัสผ่าน</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="app-shell locked" id="appShell">
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div id="loadingText" style="font-size: 1.1rem;">กำลังอ่านและประมวลผลข้อมูล...</div>
   </div>
 
-  <!-- เลือกเจ้าหน้าที่และหมวดหมู่ -->
-  <div class="card">
-    <div class="card-header">
-      <h2>👤 เลือกเจ้าหน้าที่ผู้รับผิดชอบ</h2>
-      <span style="font-size: 0.85rem; color: var(--text-muted);">*คลิกชื่อเจ้าหน้าที่เพื่อแสดงเฉพาะหมวดอักษรที่รับผิดชอบ</span>
+  <header class="header">
+    <div class="header-title">
+      <h1>📊 ListSplit — ระบบตรวจสอบและจัดหมวดหมู่ข้อมูลแปลงที่ดิน</h1>
+      <p id="headerSubtitle">แยกหมวดพยัญชนะ ก - ฮ (ตัดสระนำ) และหมวดนิติบุคคล / อื่นๆ พร้อมแบ่งตามเจ้าหน้าที่ผู้รับผิดชอบ</p>
+    </div>
+    <div class="upload-area">
+      <span class="user-pill" id="currentUserBadge">ผู้ใช้: -</span>
+      <button class="btn-account" id="btnOpenAccount" onclick="openAccountModal()">🔑 ตั้งค่า User / รหัสผ่าน</button>
+      <span id="fileNameDisplay" style="font-size: 0.88rem; color: #93c5fd;">ยังไม่ได้เลือกไฟล์</span>
+      <button class="btn-cloud" id="btnLoadCloud" onclick="loadFromSupabase(false)">☁️ โหลดจาก Cloud</button>
+      <button class="btn-cloud save" id="btnSaveCloud" onclick="saveToSupabase(false)" disabled>💾 บันทึกลง Cloud</button>
+      <label for="fileInput" class="btn-upload">
+        📂 นำเข้าไฟล์ (.xlsx, .xls, .csv, .json)
+      </label>
+      <input type="file" id="fileInput" accept=".xlsx, .xls, .csv, .json">
+      <button class="btn-logout" onclick="logout()">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- สรุปภาพรวม -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">จำนวนแปลงที่ดินทั้งหมด (เลขที่เอกสาร + parcel_code)</div>
+        <div class="stat-value" id="statTotalParcels">0</div>
+        <div class="stat-sub" id="statRawRows">จากทั้งหมด 0 แถวในไฟล์ | ตัดออก 0 แปลง</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">หมวดพยัญชนะ ก - ฮ</div>
+        <div class="stat-value" id="statPersonParcels">0</div>
+        <div class="stat-sub" id="statPersonOwners">0 รายชื่อ (ไม่ซ้ำ)</div>
+      </div>
+      <div class="stat-card teal">
+        <div class="stat-label">นิติบุคคล / อื่นๆ</div>
+        <div class="stat-value" id="statCorpParcels">0</div>
+        <div class="stat-sub" id="statCorpOwners">0 รายชื่อ (ไม่ซ้ำ)</div>
+      </div>
     </div>
 
-    <div class="staff-grid" id="staffGrid"></div>
+    <!-- เลือกเจ้าหน้าที่และหมวดหมู่ -->
+    <div class="card">
+      <div class="card-header">
+        <h2>👤 เลือกเจ้าหน้าที่ผู้รับผิดชอบ</h2>
+        <span style="font-size: 0.85rem; color: var(--text-muted);">*คลิกชื่อเจ้าหน้าที่เพื่อแสดงเฉพาะหมวดอักษรที่รับผิดชอบ</span>
+      </div>
 
-    <div class="card-header" style="margin-top: 6px;">
-      <h2>🗂️ หมวดอักษรและหมวดหมู่ที่แสดง</h2>
-      <span id="staffFilterHint" style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">แสดงทุกหมวด</span>
-    </div>
+      <div class="staff-grid" id="staffGrid"></div>
 
-    <div class="special-bar">
-      <button class="cat-special-btn active" id="btnAll" onclick="selectCategory('ALL')">
-        <div>
-          <div class="font-prompt" style="font-weight: 600; font-size: 0.95rem;" id="btnAllTitle">📋 แสดงทั้งหมดทุกหมวด</div>
-          <div class="badge-sub" style="font-size: 0.78rem; color: var(--text-muted);" id="btnAllSub">รวมหมวดพยัญชนะ ก - ฮ และนิติบุคคล / อื่นๆ</div>
-        </div>
-        <div class="font-prompt" style="font-weight: 700; font-size: 1.05rem;" id="countAll">0 แปลง</div>
-      </button>
+      <div class="card-header" style="margin-top: 6px;">
+        <h2>🗂️ หมวดอักษรและหมวดหมู่ที่แสดง</h2>
+        <span id="staffFilterHint" style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">แสดงทุกหมวด</span>
+      </div>
 
-      <button class="cat-special-btn" id="btnCorp" onclick="selectCategory('CORP')">
-        <div>
-          <div class="font-prompt" style="font-weight: 600; font-size: 0.95rem;">🏢 รายการหมวด: นิติบุคคล / อื่นๆ</div>
-          <div class="badge-sub" style="font-size: 0.78rem; color: var(--text-muted);" id="ownerCorpText">0 รายชื่อ</div>
-        </div>
-        <div class="font-prompt" style="font-weight: 700; font-size: 1.05rem;" id="countCorp">0 แปลง</div>
-      </button>
-    </div>
-
-    <div style="font-family: 'Prompt', sans-serif; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; color: #334155;" id="alphaSectionLabel">
-      หมวดพยัญชนะ ก - ฮ
-    </div>
-    <div class="alpha-grid" id="alphaGrid"></div>
-  </div>
-
-  <!-- ตารางแสดงผล -->
-  <div class="card">
-    <div class="card-header">
-      <h2 id="tableTitle">📄 รายการข้อมูลแปลงที่ดิน (ทั้งหมด)</h2>
-      <div class="export-group">
-        <span id="filteredSummary" style="font-size: 0.9rem; font-weight: 600; color: var(--accent);"></span>
-        <button class="btn-export" id="btnExportAllParcels" onclick="exportAllParcelsInCategory()" disabled>
-          📥 ส่งออกหมวดนี้ทุกแปลง
+      <div class="special-bar">
+        <button class="cat-special-btn active" id="btnAll" onclick="selectCategory('ALL')">
+          <div>
+            <div class="font-prompt" style="font-weight: 600; font-size: 0.95rem;" id="btnAllTitle">📋 แสดงทั้งหมดทุกหมวด</div>
+            <div class="badge-sub" style="font-size: 0.78rem; color: var(--text-muted);" id="btnAllSub">รวมหมวดพยัญชนะ ก - ฮ และนิติบุคคล / อื่นๆ</div>
+          </div>
+          <div class="font-prompt" style="font-weight: 700; font-size: 1.05rem;" id="countAll">0 แปลง</div>
         </button>
-        <button class="btn-export btn-export-unique" id="btnExportUniqueOwners" onclick="exportUniqueOwnersInCategory()" disabled>
-          👤 ส่งออกรายชื่อหมวดทั้งหมด
+
+        <button class="cat-special-btn" id="btnCorp" onclick="selectCategory('CORP')">
+          <div>
+            <div class="font-prompt" style="font-weight: 600; font-size: 0.95rem;">🏢 รายการหมวด: นิติบุคคล / อื่นๆ</div>
+            <div class="badge-sub" style="font-size: 0.78rem; color: var(--text-muted);" id="ownerCorpText">0 รายชื่อ</div>
+          </div>
+          <div class="font-prompt" style="font-weight: 700; font-size: 1.05rem;" id="countCorp">0 แปลง</div>
         </button>
       </div>
-    </div>
 
-    <div class="table-controls">
-      <div class="search-box">
-        <input type="text" id="searchInput" placeholder="🔍 ค้นหาชื่อเจ้าของ, ประเภทเอกสาร, parcel_code, หรือ เลขที่เอกสาร..." oninput="handleSearch()">
+      <div style="font-family: 'Prompt', sans-serif; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; color: #334155;" id="alphaSectionLabel">
+        หมวดพยัญชนะ ก - ฮ
       </div>
-      <div class="page-size-box">
-        <label for="pageSizeSelect">แสดงหน้าละ</label>
-        <select id="pageSizeSelect" class="page-size-select" onchange="handlePageSizeChange()">
-          <option value="100" selected>100</option>
-          <option value="250">250</option>
-          <option value="500">500</option>
-        </select>
-        <span>รายการ</span>
+      <div class="alpha-grid" id="alphaGrid"></div>
+    </div>
+
+    <!-- ตารางแสดงผล -->
+    <div class="card">
+      <div class="card-header">
+        <h2 id="tableTitle">📄 รายการข้อมูลแปลงที่ดิน (ทั้งหมด)</h2>
+        <div class="export-group">
+          <span id="filteredSummary" style="font-size: 0.9rem; font-weight: 600; color: var(--accent);"></span>
+          <button class="btn-export" id="btnExportAllParcels" onclick="exportAllParcelsInCategory()" disabled>
+            📥 ส่งออกหมวดนี้ทุกแปลง
+          </button>
+          <button class="btn-export btn-export-unique" id="btnExportUniqueOwners" onclick="exportUniqueOwnersInCategory()" disabled>
+            👤 ส่งออกรายชื่อหมวดทั้งหมด
+          </button>
+        </div>
       </div>
-    </div>
 
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th style="width: 70px;">ลำดับ</th>
-            <th style="width: 140px;">หมวด</th>
-            <th>ชื่อเจ้าของ</th>
-            <th style="width: 170px;">ประเภทเอกสาร</th>
-            <th style="width: 180px;">parcel_code</th>
-            <th style="width: 150px;">เลขที่เอกสาร</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody">
-          <tr>
-            <td colspan="6" class="empty-state">
-              กรุณากดปุ่ม <strong>"นำเข้าไฟล์"</strong> หรือกด <strong>"โหลดจาก Cloud"</strong> เพื่อเริ่มต้นตรวจสอบข้อมูล
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      <div class="table-controls">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="🔍 ค้นหาชื่อเจ้าของ, ประเภทเอกสาร, parcel_code, หรือ เลขที่เอกสาร..." oninput="handleSearch()">
+        </div>
+        <div class="page-size-box">
+          <label for="pageSizeSelect">แสดงหน้าละ</label>
+          <select id="pageSizeSelect" class="page-size-select" onchange="handlePageSizeChange()">
+            <option value="100" selected>100</option>
+            <option value="250">250</option>
+            <option value="500">500</option>
+          </select>
+          <span>รายการ</span>
+        </div>
+      </div>
 
-    <div class="pagination" id="paginationBar" style="display: none;">
-      <div id="pageInfo" style="font-size: 0.9rem; color: var(--text-muted);">หน้า 1 จาก 1</div>
-      <div class="page-btns">
-        <button class="page-btn" id="btnFirst" onclick="goToPage(1)">« หน้าแรก</button>
-        <button class="page-btn" id="btnPrev" onclick="goToPage(currentPage - 1)">‹ ก่อนหน้า</button>
-        <button class="page-btn" id="btnNext" onclick="goToPage(currentPage + 1)">ถัดไป ›</button>
-        <button class="page-btn" id="btnLast" onclick="goToPage(totalPages)">หน้าสุดท้าย »</button>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 70px;">ลำดับ</th>
+              <th style="width: 140px;">หมวด</th>
+              <th>ชื่อเจ้าของ</th>
+              <th style="width: 170px;">ประเภทเอกสาร</th>
+              <th style="width: 180px;">parcel_code</th>
+              <th style="width: 150px;">เลขที่เอกสาร</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr>
+              <td colspan="6" class="empty-state">
+                กรุณากดปุ่ม <strong>"นำเข้าไฟล์"</strong> หรือกด <strong>"โหลดจาก Cloud"</strong> เพื่อเริ่มต้นตรวจสอบข้อมูล
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination" id="paginationBar" style="display: none;">
+        <div id="pageInfo" style="font-size: 0.9rem; color: var(--text-muted);">หน้า 1 จาก 1</div>
+        <div class="page-btns">
+          <button class="page-btn" id="btnFirst" onclick="goToPage(1)">« หน้าแรก</button>
+          <button class="page-btn" id="btnPrev" onclick="goToPage(currentPage - 1)">‹ ก่อนหน้า</button>
+          <button class="page-btn" id="btnNext" onclick="goToPage(currentPage + 1)">ถัดไป ›</button>
+          <button class="page-btn" id="btnLast" onclick="goToPage(totalPages)">หน้าสุดท้าย »</button>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
 <script>
+  // รายชื่อ User และรหัสผ่านเริ่มต้นที่อนุญาตให้เข้าใช้งาน
+  const DEFAULT_USERS = {
+    'sumonta': '030859',
+    'varakorn': 'yoke1052',
+    'somboon': '2517',
+    'thansinee': '1234',
+    'warittha': '1639800196181',
+    'kanya': '1234',
+    'dutchie': '160137',
+    'supa': '1234',
+    'pinthong': '023029',
+    'admin': 'adminltax'
+  };
+  const STORAGE_USERS_KEY = 'listsplit_auth_users_v1';
+  const AUTH_SESSION_KEY = 'listsplit_auth_user_v1';
+
+  function loadUsers() {
+    try {
+      const raw = localStorage.getItem(STORAGE_USERS_KEY);
+      if (!raw) return { ...DEFAULT_USERS };
+      const parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object') ? { ...DEFAULT_USERS, ...parsed } : { ...DEFAULT_USERS };
+    } catch (e) {
+      return { ...DEFAULT_USERS };
+    }
+  }
+
+  let authUsers = loadUsers();
+
+  function isAdminUser(username) {
+    return (username || '').trim().toLowerCase() === 'admin';
+  }
+
   // ค่าเชื่อมต่อ Supabase (ทำงานเบื้องหลัง ไม่แสดงกล่องตั้งค่าบนหน้าจอ)
   const SB_URL = 'https://dthmrxvdkcsqjqyzngqy.supabase.co/rest/v1/';
   const SB_KEY = 'sb_publishable_bEUsK1wiYnOCGmLnxjqaWA_ixKi_Hfh';
@@ -802,6 +1116,7 @@
   let currentPage = 1;
   let pageSize = 100;
   let totalPages = 1;
+  let appInitialized = false;
 
   // ข้อมูลเมตาของชุดข้อมูล
   let datasetMeta = {
@@ -811,6 +1126,107 @@
     excludedCount: 0,
     updatedAt: '-'
   };
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const userInput = document.getElementById('loginUser').value.trim();
+    const passInput = document.getElementById('loginPass').value;
+    const errEl = document.getElementById('loginError');
+
+    if (Object.prototype.hasOwnProperty.call(authUsers, userInput) && authUsers[userInput] === passInput) {
+      sessionStorage.setItem(AUTH_SESSION_KEY, userInput);
+      errEl.textContent = '';
+      unlockApp(userInput);
+    } else {
+      errEl.textContent = 'User หรือรหัสผ่านไม่ถูกต้อง';
+    }
+  }
+
+  function logout() {
+    closeAccountModal();
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginError').textContent = '';
+    document.getElementById('appShell').classList.add('locked');
+    document.getElementById('loginOverlay').style.display = 'flex';
+  }
+
+  function unlockApp(username) {
+    document.getElementById('currentUserBadge').textContent = `ผู้ใช้: ${username}`;
+    const btnAccount = document.getElementById('btnOpenAccount');
+    btnAccount.classList.toggle('visible', isAdminUser(username));
+
+    document.getElementById('loginOverlay').style.display = 'none';
+    document.getElementById('appShell').classList.remove('locked');
+
+    if (!appInitialized) {
+      appInitialized = true;
+      initStaffGrid();
+      initAlphaGrid();
+      const loadedCache = tryLoadLocalCache();
+      loadFromSupabase(!loadedCache);
+    }
+  }
+
+  function openAccountModal() {
+    const currentUser = sessionStorage.getItem(AUTH_SESSION_KEY);
+    if (!isAdminUser(currentUser)) {
+      alert('เมนูนี้สงวนไว้สำหรับผู้ดูแลระบบ (admin) เท่านั้น');
+      return;
+    }
+    renderUserListBox();
+    document.getElementById('cfgUsername').value = '';
+    document.getElementById('cfgPassword').value = '';
+    document.getElementById('accountModal').style.display = 'flex';
+  }
+
+  function closeAccountModal() {
+    document.getElementById('accountModal').style.display = 'none';
+  }
+
+  function renderUserListBox() {
+    const box = document.getElementById('userListBox');
+    const entries = Object.keys(authUsers);
+    box.innerHTML = entries.map(u => {
+      const canDelete = !isAdminUser(u);
+      return `
+        <div class="user-list-item">
+          <span><strong>${escapeHtml(u)}</strong> <span style="color:#64748b;">(รหัส: ${escapeHtml(authUsers[u])})</span></span>
+          ${canDelete
+            ? `<button type="button" class="btn-danger-sm" onclick="removeUserCredential('${escapeHtml(u)}')">ลบ</button>`
+            : `<span style="font-size:0.75rem;color:#1e40af;font-weight:600;">หลัก</span>`}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function saveUserCredential(e) {
+    e.preventDefault();
+    const currentUser = sessionStorage.getItem(AUTH_SESSION_KEY);
+    if (!isAdminUser(currentUser)) {
+      alert('ไม่มีสิทธิ์บันทึกข้อมูลผู้ใช้');
+      return;
+    }
+    const u = document.getElementById('cfgUsername').value.trim();
+    const p = document.getElementById('cfgPassword').value;
+    if (!u || !p) return;
+
+    authUsers[u] = p;
+    localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(authUsers));
+    renderUserListBox();
+    document.getElementById('cfgUsername').value = '';
+    document.getElementById('cfgPassword').value = '';
+    alert(`บันทึก User "${u}" เรียบร้อยแล้ว`);
+  }
+
+  function removeUserCredential(u) {
+    const currentUser = sessionStorage.getItem(AUTH_SESSION_KEY);
+    if (!isAdminUser(currentUser) || isAdminUser(u)) return;
+    delete authUsers[u];
+    localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(authUsers));
+    renderUserListBox();
+  }
 
   function initStaffGrid() {
     const grid = document.getElementById('staffGrid');
@@ -833,9 +1249,6 @@
     `).join('');
   }
 
-  initStaffGrid();
-  initAlphaGrid();
-
   function buildRestEndpoint(tableName, querySuffix = '') {
     let base = SB_URL.trim().replace(/\/+$/, '');
     if (!base.endsWith('/rest/v1')) {
@@ -856,6 +1269,7 @@
       const nextRev = (datasetMeta.revision || 0) + 1;
       const nowIso = new Date().toISOString();
       const nowStr = new Date().toLocaleString('th-TH');
+      const activeUser = sessionStorage.getItem(AUTH_SESSION_KEY) || 'ListSplit Web App';
 
       const payloadObj = {
         fileName: datasetMeta.fileName || 'uploaded_file',
@@ -868,7 +1282,7 @@
       const bodyRows = [{
         id: DATASET_ROW_ID,
         updated_at: nowIso,
-        updated_by: 'ListSplit Web App',
+        updated_by: activeUser,
         payload: payloadObj
       }];
 
@@ -1553,10 +1967,11 @@
       .replace(/"/g, '"');
   }
 
-  // เริ่มต้นโหลดข้อมูลจากแคชในเครื่อง และซิงค์ข้อมูลล่าสุดจาก Cloud
   window.addEventListener('DOMContentLoaded', () => {
-    const loadedCache = tryLoadLocalCache();
-    loadFromSupabase(!loadedCache);
+    const savedUser = sessionStorage.getItem(AUTH_SESSION_KEY);
+    if (savedUser && Object.prototype.hasOwnProperty.call(authUsers, savedUser)) {
+      unlockApp(savedUser);
+    }
   });
 </script>
 
